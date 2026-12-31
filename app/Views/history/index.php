@@ -133,8 +133,9 @@
 <div class="history-table-wrap">
 
     <!-- Header -->
+    <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;
-              margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            margin-bottom:20px;flex-wrap:wrap;gap:12px;">
         <div>
             <div style="font-size:16px;font-weight:500;color:#c0d8f0;letter-spacing:1px;">
                 Position History
@@ -143,8 +144,28 @@
                 Log seluruh pergerakan unsur
             </div>
         </div>
-        <div style="font-size:12px;color:#2a4060;" id="totalCount">
-            Memuat...
+        <div style="display:flex;align-items:center;gap:8px;">
+            <div style="font-size:12px;color:#2a4060;" id="totalCount">Memuat...</div>
+
+            <?php if (in_array(session()->get('role'), ['admin','superadmin'])): ?>
+            <!-- Reset per unit -->
+            <button onclick="resetUnitHistory()" style="background:#f59e0b18;border:0.5px solid #f59e0b44;
+                   color:#f59e0b;font-size:12px;padding:7px 14px;
+                   border-radius:6px;cursor:pointer;
+                   display:flex;align-items:center;gap:6px;">
+                <i class="fa fa-rotate-left" style="font-size:11px;"></i> Reset Per Unit
+            </button>
+            <?php endif; ?>
+
+            <?php if (session()->get('role') === 'superadmin'): ?>
+            <!-- Reset semua -->
+            <button onclick="resetAllHistory()" style="background:#ff445518;border:0.5px solid #ff445544;
+                   color:#ff4455;font-size:12px;padding:7px 14px;
+                   border-radius:6px;cursor:pointer;
+                   display:flex;align-items:center;gap:6px;">
+                <i class="fa fa-trash" style="font-size:11px;"></i> Reset Semua
+            </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -256,10 +277,10 @@ async function loadHistory() {
             <span class="type-badge">${h.type_name || '—'}</span>
           </td>
           <td style="font-family:monospace;color:#00cfff;">
-            ${(parseFloat(h.pos_x) * 100).toFixed(2)}%
+            ${h.lat ? parseFloat(h.lat).toFixed(6) + '°' : (parseFloat(h.pos_x) * 100).toFixed(2) + '%'}
           </td>
           <td style="font-family:monospace;color:#00cfff;">
-            ${(parseFloat(h.pos_y) * 100).toFixed(2)}%
+            ${h.lng ? parseFloat(h.lng).toFixed(6) + '°' : (parseFloat(h.pos_y) * 100).toFixed(2) + '%'}
           </td>
           <td>${h.moved_by_name || '—'}</td>
           <td style="color:#3a5070;white-space:nowrap;">
@@ -274,6 +295,154 @@ async function loadHistory() {
             Gagal memuat data histori.
           </td>
         </tr>`;
+    }
+}
+
+// Inisialisasi socket di halaman history
+// (socket sudah diinit di layouts/main.php)
+// Cukup listen event reset untuk reload table otomatis
+
+const waitSocketHistory = setInterval(() => {
+    if (typeof socket !== 'undefined' && socket) {
+        clearInterval(waitSocketHistory);
+
+        socket.on('history_reset_all', () => {
+            loadHistory();
+        });
+
+        socket.on('history_reset_unit', () => {
+            loadHistory();
+        });
+    }
+}, 300);
+
+// ── Reset Semua History ──
+function resetAllHistory() {
+    Swal.fire({
+        title: 'Reset Semua History?',
+        html: `
+      <div style="text-align:left;">
+        <p style="font-size:13px;color:#7090b0;margin-bottom:12px;">
+          Tindakan ini akan:
+        </p>
+        <div style="font-size:12px;color:#7090b0;line-height:2;">
+          ✅ Unit tetap ada di peta pada posisi terakhir<br>
+          🗑️ Semua log pergerakan akan dihapus<br>
+          🔄 Trail semua unit akan direset<br>
+          ⚠️ Semua unit perlu Set Titik Awal ulang
+        </div>
+      </div>`,
+        icon: 'warning',
+        background: '#0d1220',
+        color: '#c0d8f0',
+        showCancelButton: true,
+        confirmButtonColor: '#ff4455',
+        cancelButtonColor: '#1e2d4a',
+        confirmButtonText: '<i class="fa fa-trash"></i> Ya, Reset Semua!',
+        cancelButtonText: 'Batal',
+    }).then(async (result) => {
+        if (result.isConfirmed) {
+            try {
+                await axios.post('/api/history/reset-all');
+
+                toastr.success('Semua history berhasil direset!');
+
+                // Reload table
+                loadHistory();
+
+                // Emit ke semua user agar trail di canvas dibersihkan
+                if (typeof socket !== 'undefined' && socket && socket.connected) {
+                    socket.emit('history_reset_all', {});
+                }
+
+            } catch (e) {
+                toastr.error('Gagal reset history.');
+            }
+        }
+    });
+}
+
+// ── Reset History Per Unit ──
+async function resetUnitHistory() {
+    // Ambil daftar unit dari API
+    try {
+        const res = await axios.get('/api/units');
+        const units = res.data.units;
+
+        if (!units.length) {
+            Swal.fire({
+                title: 'Tidak Ada Unit',
+                text: 'Belum ada unit yang terdaftar.',
+                icon: 'info',
+                background: '#0d1220',
+                color: '#c0d8f0',
+                confirmButtonColor: '#00cfff',
+            });
+            return;
+        }
+
+        const options = units.map(u =>
+            `<option value="${u.id}">${u.name} (${u.type_name || '?'})</option>`
+        ).join('');
+
+        Swal.fire({
+            title: 'Reset History Per Unit',
+            background: '#0d1220',
+            color: '#c0d8f0',
+            html: `
+        <div style="text-align:left;">
+          <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                        display:block;margin-bottom:6px;">PILIH UNIT</label>
+          <select id="swalResetUnit"
+            style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;
+                   border-radius:6px;padding:9px 14px;font-size:12px;
+                   color:#c0d8f0;outline:none;">
+            ${options}
+          </select>
+          <div style="margin-top:12px;font-size:11px;color:#3a5070;
+                      background:#0a1220;border:0.5px solid #1e2d4a;
+                      border-radius:6px;padding:10px;line-height:1.8;">
+            ✅ Unit tetap di peta<br>
+            🗑️ Log pergerakan unit ini dihapus<br>
+            🔄 Trail unit ini direset
+          </div>
+        </div>`,
+            showCancelButton: true,
+            confirmButtonColor: '#f59e0b',
+            cancelButtonColor: '#1e2d4a',
+            confirmButtonText: '<i class="fa fa-rotate-left"></i> Reset Unit Ini',
+            cancelButtonText: 'Batal',
+            preConfirm: () => {
+                return document.getElementById('swalResetUnit').value;
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const unitId = result.value;
+                    const unitName = units.find(u => u.id == unitId)?.name || '';
+
+                    await axios.post('/api/history/reset-unit/' + unitId);
+
+                    toastr.success(`History ${unitName} berhasil direset!`);
+
+                    // Reload table
+                    loadHistory();
+
+                    // Emit ke semua user
+                    if (typeof socket !== 'undefined' && socket && socket.connected) {
+                        socket.emit('history_reset_unit', {
+                            unit_id: unitId
+                        });
+                    }
+
+                } catch (e) {
+                    toastr.error('Gagal reset history unit.');
+                }
+            }
+        });
+
+    } catch (e) {
+        toastr.error('Gagal mengambil data unit.');
     }
 }
 

@@ -32,10 +32,11 @@ $routes->group('users', ['filter' => 'auth:superadmin'], function($routes) {
 
 // Map settings (superadmin only)
 $routes->group('map-settings', ['filter' => 'auth:superadmin'], function($routes) {
-    $routes->get('/',              'MapController::index');
-    $routes->post('upload',        'MapController::upload');
-    $routes->get('set-active/(:num)', 'MapController::setActive/$1');
-    $routes->get('delete/(:num)',  'MapController::delete/$1');
+    $routes->get('/',                    'MapController::index');
+    $routes->post('upload',              'MapController::upload');
+    $routes->post('save-google',         'MapController::saveGoogleMap');
+    $routes->get('set-active/(:num)',    'MapController::setActive/$1');
+    $routes->get('delete/(:num)',        'MapController::delete/$1');
 });
 
 // API publik (semua yang login)
@@ -64,6 +65,10 @@ $routes->group('api', ['filter' => 'auth'], function($routes) {
     $routes->get('units/history',           'UnitController::getHistory');
     $routes->get('history', 'HistoryController::getHistory');
     $routes->post('units/set-start/(:num)', 'UnitController::setStartPoint/$1');
+
+    // Reset history
+    $routes->post('history/reset-all',        'HistoryController::resetAll');
+    $routes->post('history/reset-unit/(:num)', 'HistoryController::resetByUnit/$1');
 });
 
 // History (semua role yang login)
@@ -78,4 +83,28 @@ $routes->group('users', ['filter' => 'auth:superadmin'], function($routes) {
     $routes->post('update/(:num)',         'UserController::update/$1');
     $routes->get('delete/(:num)',          'UserController::delete/$1');
     $routes->post('reset-password/(:num)', 'UserController::resetPassword/$1');
+});
+
+// Scenarios (semua role yang login)
+$routes->group('scenarios', ['filter' => 'auth'], function($routes) {
+    $routes->get('/',              'ScenarioController::index');
+    $routes->get('detail/(:num)', 'ScenarioController::detail/$1');
+    $routes->post('store',         'ScenarioController::store');
+    $routes->post('update/(:num)', 'ScenarioController::update/$1');
+    $routes->get('delete/(:num)', 'ScenarioController::delete/$1');
+});
+
+// API Scenario
+$routes->group('api', ['filter' => 'auth'], function($routes) {
+    // ... routes yang sudah ada ...
+    $routes->get('scenarios/list', 'ScenarioController::listApi');
+    $routes->post('scenarios/(:num)/waypoints',       'ScenarioController::saveWaypoints/$1');
+    $routes->get('scenarios/(:num)/playback',         'ScenarioController::getPlaybackData/$1');
+    $routes->post('scenarios/(:num)/import-history',  'ScenarioController::importFromHistory/$1');
+});
+
+
+
+$routes->set404Override(function() {
+    return view('errors/html/error_404');
 });

@@ -9,9 +9,10 @@ class UnitModel extends Model
     protected $table         = 'units';
     protected $primaryKey    = 'id';
     protected $allowedFields = [
-        'name', 'unit_type_id', 'pos_x', 'pos_y',
-        'map_id', 'status', 'has_start_point', 'created_by',
-        'created_at', 'updated_at'
+    'name', 'description', 'unit_type_id',
+    'pos_x', 'pos_y', 'lat', 'lng',
+    'map_id', 'status', 'has_start_point',
+    'created_by', 'created_at', 'updated_at'
     ];
     protected $useTimestamps = true;
 

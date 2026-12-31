@@ -19,6 +19,16 @@ class UnitController extends BaseController
         $this->unitModel    = new UnitModel();
         $this->historyModel = new UnitHistoryModel();
         $this->mapModel     = new MapModel();
+
+        // Pastikan kolom lat dan lng tersedia di unit_history
+        $db = \Config\Database::connect();
+        if (!$db->fieldExists('lat', 'unit_history')) {
+            $forge = \Config\Database::forge();
+            $forge->addColumn('unit_history', [
+                'lat' => ['type' => 'DECIMAL', 'constraint' => '10,8', 'null' => true, 'after' => 'pos_y'],
+                'lng' => ['type' => 'DECIMAL', 'constraint' => '11,8', 'null' => true, 'after' => 'lat'],
+            ]);
+        }
     }
 
     // API — ambil semua unit aktif
@@ -45,8 +55,11 @@ class UnitController extends BaseController
             ]);
         }
 
-        $name       = $this->request->getJSON()->name ?? '';
-        $typeId     = $this->request->getJSON()->unit_type_id ?? null;
+        $json        = $this->request->getJSON();
+        $name        = $json->name        ?? '';
+        $typeId      = $json->unit_type_id ?? null;
+        $description = $json->description  ?? '';
+        $isGoogle    = $map['map_type'] === 'google';
 
         if (empty($name) || empty($typeId)) {
             return $this->response->setJSON([
@@ -55,65 +68,85 @@ class UnitController extends BaseController
             ]);
         }
 
-        $id = $this->unitModel->insert([
+        $insertData = [
             'name'         => $name,
+            'description'  => $description,
             'unit_type_id' => $typeId,
-            'pos_x'        => 0.5,
-            'pos_y'        => 0.5,
             'map_id'       => $map['id'],
             'status'       => 'active',
             'created_by'   => session()->get('user_id'),
             'created_at'   => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if ($isGoogle) {
+            // Default ke center peta Google Maps
+            $insertData['lat']   = $json->lat ?? $map['gmap_lat'];
+            $insertData['lng']   = $json->lng ?? $map['gmap_lng'];
+            $insertData['pos_x'] = 0.5;
+            $insertData['pos_y'] = 0.5;
+        } else {
+            $insertData['pos_x'] = 0.5;
+            $insertData['pos_y'] = 0.5;
+        }
+
+        $id = $this->unitModel->insert($insertData);
 
         // Simpan histori awal
-        $this->historyModel->insert([
+        $histData = [
             'unit_id'   => $id,
             'pos_x'     => 0.5,
             'pos_y'     => 0.5,
             'moved_by'  => session()->get('user_id'),
             'timestamp' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        if ($isGoogle) {
+            $histData['lat'] = $insertData['lat'];
+            $histData['lng'] = $insertData['lng'];
+        }
+        $this->historyModel->insert($histData);
 
-        $unit = $this->unitModel->getAllWithType($map['id']);
-        $unit = array_filter($unit, fn($u) => $u['id'] == $id);
-        $unit = array_values($unit)[0] ?? null;
+        $units = $this->unitModel->getAllWithType($map['id']);
+        $unit  = array_values(array_filter($units, fn($u) => $u['id'] == $id))[0] ?? null;
 
         return $this->response->setJSON([
             'status' => 'ok',
             'unit'   => $unit,
+            'map'    => $map,
         ]);
     }
 
-    // API — update posisi unit (dipanggil saat drag)
+    // Update posisi — support lat/lng
     public function updatePosition($id)
     {
-        $data = $this->request->getJSON();
-        $posX = $data->pos_x ?? null;
-        $posY = $data->pos_y ?? null;
+        $data  = $this->request->getJSON();
+        $posX  = $data->pos_x ?? null;
+        $posY  = $data->pos_y ?? null;
+        $lat   = $data->lat   ?? null;
+        $lng   = $data->lng   ?? null;
 
-        if ($posX === null || $posY === null) {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Posisi tidak valid.',
-            ]);
-        }
-
-        // Update posisi
-        $this->unitModel->update($id, [
-            'pos_x'      => $posX,
-            'pos_y'      => $posY,
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-
-        // Simpan histori
-        $this->historyModel->insert([
+        $updateData = ['updated_at' => date('Y-m-d H:i:s')];
+        $histData   = [
             'unit_id'   => $id,
-            'pos_x'     => $posX,
-            'pos_y'     => $posY,
             'moved_by'  => session()->get('user_id'),
             'timestamp' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if ($lat !== null && $lng !== null) {
+            $updateData['lat']   = $lat;
+            $updateData['lng']   = $lng;
+            $histData['lat']     = $lat;
+            $histData['lng']     = $lng;
+            $histData['pos_x']   = 0.5;
+            $histData['pos_y']   = 0.5;
+        } else {
+            $updateData['pos_x'] = $posX;
+            $updateData['pos_y'] = $posY;
+            $histData['pos_x']   = $posX;
+            $histData['pos_y']   = $posY;
+        }
+
+        $this->unitModel->update($id, $updateData);
+        $this->historyModel->insert($histData);
 
         return $this->response->setJSON(['status' => 'ok']);
     }
@@ -121,7 +154,8 @@ class UnitController extends BaseController
     // API — edit nama unit
     public function update($id)
     {
-        $name = $this->request->getJSON()->name ?? '';
+        $name        = $this->request->getJSON()->name        ?? '';
+        $description = $this->request->getJSON()->description  ?? null;
 
         if (empty($name)) {
             return $this->response->setJSON([
@@ -130,8 +164,14 @@ class UnitController extends BaseController
             ]);
         }
 
-        $this->unitModel->update($id, ['name' => $name]);
+        $updateData = ['name' => $name];
 
+        // Update description kalau dikirim
+        if ($description !== null) {
+            $updateData['description'] = $description;
+        }
+
+        $this->unitModel->update($id, $updateData);
         return $this->response->setJSON(['status' => 'ok']);
     }
 
@@ -169,34 +209,37 @@ class UnitController extends BaseController
     }
 
     // API — set titik awal unit
-public function setStartPoint($id)
-{
-    $unit = $this->unitModel->find($id);
-    if (!$unit) {
+    public function setStartPoint($id)
+    {
+        $unit = $this->unitModel->find($id);
+        if (!$unit) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Unit tidak ditemukan.',
+            ]);
+        }
+
+        // Hapus histori lama unit ini
+        $this->historyModel->where('unit_id', $id)->delete();
+
+        // Simpan posisi saat ini sebagai titik awal
+        $histData = [
+            'unit_id'   => $id,
+            'pos_x'     => $unit['pos_x'] ?? 0.5,
+            'pos_y'     => $unit['pos_y'] ?? 0.5,
+            'lat'       => $unit['lat'] ?? null,
+            'lng'       => $unit['lng'] ?? null,
+            'moved_by'  => session()->get('user_id'),
+            'timestamp' => date('Y-m-d H:i:s'),
+        ];
+        $this->historyModel->insert($histData);
+
+        // Tandai unit sudah punya titik awal
+        $this->unitModel->update($id, ['has_start_point' => 1]);
+
         return $this->response->setJSON([
-            'status'  => 'error',
-            'message' => 'Unit tidak ditemukan.',
+            'status'  => 'ok',
+            'message' => 'Titik awal berhasil disimpan!',
         ]);
     }
-
-    // Hapus histori lama unit ini
-    $this->historyModel->where('unit_id', $id)->delete();
-
-    // Simpan posisi saat ini sebagai titik awal
-    $this->historyModel->insert([
-        'unit_id'   => $id,
-        'pos_x'     => $unit['pos_x'],
-        'pos_y'     => $unit['pos_y'],
-        'moved_by'  => session()->get('user_id'),
-        'timestamp' => date('Y-m-d H:i:s'),
-    ]);
-
-    // Tandai unit sudah punya titik awal
-    $this->unitModel->update($id, ['has_start_point' => 1]);
-
-    return $this->response->setJSON([
-        'status'  => 'ok',
-        'message' => 'Titik awal berhasil disimpan!',
-    ]);
-}
 }

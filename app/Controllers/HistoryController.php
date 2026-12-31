@@ -55,4 +55,54 @@ class HistoryController extends BaseController
             'history' => $history,
         ]);
     }
+
+    // Reset semua history
+    public function resetAll()
+    {
+        // Hanya superadmin
+        if (session()->get('role') !== 'superadmin') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Akses ditolak.',
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+
+        // Hapus semua history
+        $db->table('unit_history')->truncate();
+
+        // Reset has_start_point semua unit
+        $db->table('units')->where('id >', 0)->update(['has_start_point' => 0]);
+
+        return $this->response->setJSON([
+            'status'  => 'ok',
+            'message' => 'Semua history berhasil direset!',
+        ]);
+    }
+
+    // Reset history per unit
+    public function resetByUnit($unitId)
+    {
+        // Hanya superadmin & admin
+        if (!in_array(session()->get('role'), ['superadmin', 'admin'])) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Akses ditolak.',
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+
+        // Hapus history unit ini
+        $db->table('unit_history')->where('unit_id', $unitId)->delete();
+
+        // Reset has_start_point unit ini
+        $db->table('units')->where('id', $unitId)->update(['has_start_point' => 0]);
+
+        return $this->response->setJSON([
+            'status'  => 'ok',
+            'message' => 'History unit berhasil direset!',
+        ]);
+    }
 }

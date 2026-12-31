@@ -729,6 +729,54 @@
         border-radius: 6px;
         padding: 8px 14px;
     }
+
+    /* Minimum width untuk desktop */
+    body {
+        min-width: 1024px;
+    }
+
+    /* Topbar responsive untuk layar HD */
+    @media (max-width: 1366px) {
+        .brand-text {
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .page-title {
+            display: none;
+        }
+
+        .status-text {
+            display: none;
+        }
+
+        .sidebar {
+            width: 200px;
+        }
+
+        .right-panel {
+            width: 185px;
+        }
+    }
+
+    /* Layar kecil 1280px */
+    @media (max-width: 1280px) {
+        .sidebar {
+            width: 185px;
+        }
+
+        .right-panel {
+            width: 175px;
+        }
+
+        .stat-label {
+            font-size: 9px;
+        }
+
+        .stat-val {
+            font-size: 13px;
+        }
+    }
     </style>
 
     <?= $this->renderSection('extra_css') ?>
@@ -759,6 +807,14 @@
                 <i class="fa fa-plus" style="font-size:10px;"></i> Add Unit
             </div>
             <?php endif; ?>
+
+            <!-- Tombol buka scenario di topbar -->
+            <div id="btnOpenScenario" onclick="openScenarioSelector()" style="background:#a855f718;border:0.5px solid #a855f755;
+            color:#a855f7;font-size:11px;padding:5px 12px;
+            border-radius:5px;cursor:pointer;
+            display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                <i class="fa fa-play" style="font-size:10px;"></i> Play Scenario
+            </div>
 
             <!-- User chip -->
             <div class="user-chip">
@@ -817,6 +873,11 @@
                 </a>
                 <?php endif; ?>
 
+                <a href="/scenarios"
+                    class="nav-link-custom <?= str_starts_with(uri_string(), 'scenarios') ? 'active' : '' ?>">
+                    <i class="fa fa-film"></i> Scenarios
+                </a>
+
                 <a href="/history"
                     class="nav-link-custom <?= str_starts_with(uri_string(), 'history') ? 'active' : '' ?>">
                     <i class="fa fa-clock-rotate-left"></i> History
@@ -825,6 +886,18 @@
                 <div class="nav-section-label" style="margin-top:auto;">ACTIVE UNITS</div>
                 <div class="units-list" id="sidebarUnitList">
                     <div style="font-size:11px;color:#1e2d4a;padding:6px 8px;">Loading...</div>
+                </div>
+            </div>
+            <!-- Copyright -->
+            <div style="padding:12px 16px;border-top:0.5px solid #1e2d4a;
+                  flex-shrink:0;">
+                <div style="font-size:10px;color:#274277;letter-spacing:1px;
+                    white-space:nowrap;">
+                    © <?= date('Y') ?> RIZQIMAULUDIN
+                </div>
+                <div style="font-size:9px;color:#162030;margin-top:2px;
+                    white-space:nowrap;">
+                    TACTICAL FLOOR GAME v1.0
                 </div>
             </div>
         </div>
@@ -982,6 +1055,7 @@
                 user_id: <?= session()->get('user_id') ?>,
                 name: '<?= session()->get('name') ?>',
                 role: '<?= session()->get('role') ?>',
+                map_id: <?= (new \App\Models\MapModel())->getActiveMap()['id'] ?? 1 ?>,
             });
         });
 
