@@ -199,4 +199,30 @@ class App extends BaseConfig
      * @see http://www.w3.org/TR/CSP/
      */
     public bool $CSPEnabled = false;
+
+    /**
+     * Supaya aplikasi bisa dibuka lewat localhost maupun IP jaringan lokal
+     * (misal http://192.168.1.10:8080) tanpa mengubah baseURL. Hanya berlaku
+     * untuk localhost dan IP privat; domain lain tetap memakai baseURL di .env.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        if (!preg_match('/^(localhost|\d{1,3}(?:\.\d{1,3}){3})(:\d{1,5})?$/', $host, $m)) {
+            return;
+        }
+
+        $isPrivate = $m[1] === 'localhost' || (
+            filter_var($m[1], FILTER_VALIDATE_IP) !== false
+            && filter_var($m[1], FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
+        );
+
+        if ($isPrivate) {
+            $https         = ($_SERVER['HTTPS'] ?? '') !== '' && strtolower($_SERVER['HTTPS']) !== 'off';
+            $path          = parse_url($this->baseURL, PHP_URL_PATH) ?: '/';
+            $this->baseURL = ($https ? 'https' : 'http') . '://' . $host . rtrim($path, '/') . '/';
+        }
+    }
 }

@@ -6,24 +6,24 @@
     flex: 1;
     overflow-y: auto;
     padding: 24px;
-    background: #0a0e1a;
+    background: #18242E;
 }
 
 .tbl {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size:14px;
 }
 
 .tbl th {
-    font-size: 10px;
-    color: #2a4060;
-    letter-spacing: 1px;
+    font-size:13px;
+    color: #A9BBC7;
+    
     padding: 10px 14px;
-    border-bottom: 0.5px solid #1e2d4a;
+    border-bottom: 1px solid #3D5262;
     text-align: left;
     white-space: nowrap;
-    background: #0d1220;
+    background: #22313D;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -31,22 +31,22 @@
 
 .tbl td {
     padding: 10px 14px;
-    border-bottom: 0.5px solid #0e1a2a;
-    color: #7090b0;
+    border-bottom: 1px solid #18242E;
+    color: #A9BBC7;
     vertical-align: middle;
 }
 
 .tbl tr:hover td {
-    background: #0d1525;
+    background: #22313D;
 }
 
 .type-badge {
-    font-size: 10px;
+    font-size:13px;
     padding: 2px 8px;
-    border-radius: 10px;
-    background: #00cfff18;
-    color: #00cfff;
-    border: 0.5px solid #00cfff33;
+    border-radius: 3px;
+    background: #F2B23318;
+    color: #F2B233;
+    border: 1px solid #F2B23333;
     white-space: nowrap;
 }
 
@@ -58,71 +58,71 @@
 }
 
 .filter-select {
-    background: #0d1220;
-    border: 0.5px solid #1e2d4a;
-    border-radius: 6px;
+    background: #22313D;
+    border: 1px solid #3D5262;
+    border-radius: 3px;
     padding: 7px 12px;
-    font-size: 12px;
-    color: #7090b0;
+    font-size:14px;
+    color: #A9BBC7;
     outline: none;
     cursor: pointer;
 }
 
 .filter-select:focus {
-    border-color: #00cfff44;
+    border-color: #F2B23344;
 }
 
 .filter-input {
-    background: #0d1220;
-    border: 0.5px solid #1e2d4a;
-    border-radius: 6px;
+    background: #22313D;
+    border: 1px solid #3D5262;
+    border-radius: 3px;
     padding: 7px 12px;
-    font-size: 12px;
-    color: #7090b0;
+    font-size:14px;
+    color: #A9BBC7;
     outline: none;
 }
 
 .filter-input:focus {
-    border-color: #00cfff44;
+    border-color: #F2B23344;
 }
 
 .btn-filter {
-    background: #00cfff18;
-    border: 0.5px solid #00cfff44;
-    color: #00cfff;
-    font-size: 12px;
+    background: #F2B23318;
+    border: 1px solid #F2B23344;
+    color: #F2B233;
+    font-size:14px;
     padding: 7px 14px;
-    border-radius: 6px;
+    border-radius: 3px;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .btn-filter:hover {
-    background: #00cfff28;
+    background: #F2B23328;
 }
 
 .btn-reset {
     background: transparent;
-    border: 0.5px solid #1e2d4a;
-    color: #3a5070;
-    font-size: 12px;
+    border: 1px solid #3D5262;
+    color: #A9BBC7;
+    font-size:14px;
     padding: 7px 14px;
-    border-radius: 6px;
+    border-radius: 3px;
     cursor: pointer;
 }
 
 .btn-reset:hover {
-    border-color: #3a5070;
+    border-color: #A9BBC7;
 }
 
 .empty-state {
     text-align: center;
     padding: 60px 20px;
-    color: #2a4060;
+    color: #A9BBC7;
 }
 
 .empty-state i {
-    font-size: 36px;
+    font-size:36px;
     margin-bottom: 12px;
     display: block;
 }
@@ -137,40 +137,40 @@
     <div style="display:flex;align-items:center;justify-content:space-between;
             margin-bottom:20px;flex-wrap:wrap;gap:12px;">
         <div>
-            <div style="font-size:16px;font-weight:500;color:#c0d8f0;letter-spacing:1px;">
+            <div style="font-size:16px;font-weight:500;color:#EDF2F5;">
                 Position History
             </div>
-            <div style="font-size:11px;color:#3a5070;margin-top:4px;">
+            <div style="font-size:14px;color:#A9BBC7;margin-top:4px;">
                 Log seluruh pergerakan unsur
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-            <div style="font-size:12px;color:#2a4060;" id="totalCount">Memuat...</div>
+            <div style="font-size:14px;color:#A9BBC7;" id="totalCount">Memuat...</div>
 
             <?php if (in_array(session()->get('role'), ['admin','superadmin'])): ?>
             <!-- Reset per unit -->
-            <button onclick="resetUnitHistory()" style="background:#f59e0b18;border:0.5px solid #f59e0b44;
-                   color:#f59e0b;font-size:12px;padding:7px 14px;
-                   border-radius:6px;cursor:pointer;
+            <button onclick="resetUnitHistory()" style="background:#FFB45E18;border:1px solid #FFB45E44;
+                   color:#FFB45E;font-size:14px;padding:7px 14px;
+                   border-radius: 3px;cursor:pointer;
                    display:flex;align-items:center;gap:6px;">
-                <i class="fa fa-rotate-left" style="font-size:11px;"></i> Reset Per Unit
+                <i class="fa fa-rotate-left" style="font-size:14px;"></i> Reset Per Unit
             </button>
             <?php endif; ?>
 
             <?php if (session()->get('role') === 'superadmin'): ?>
             <!-- Reset semua -->
-            <button onclick="resetAllHistory()" style="background:#ff445518;border:0.5px solid #ff445544;
-                   color:#ff4455;font-size:12px;padding:7px 14px;
-                   border-radius:6px;cursor:pointer;
+            <button onclick="resetAllHistory()" style="background:#FF8A7818;border:1px solid #FF8A7844;
+                   color:#FF8A78;font-size:14px;padding:7px 14px;
+                   border-radius: 3px;cursor:pointer;
                    display:flex;align-items:center;gap:6px;">
-                <i class="fa fa-trash" style="font-size:11px;"></i> Reset Semua
+                <i class="fa fa-trash" style="font-size:14px;"></i> Reset Semua
             </button>
             <?php endif; ?>
         </div>
     </div>
 
     <!-- Filter Bar -->
-    <div style="background:#0d1220;border:0.5px solid #1e2d4a;border-radius:8px;
+    <div style="background:#22313D;border:1px solid #3D5262;border-radius: 3px;
               padding:14px 16px;margin-bottom:16px;">
         <div class="filter-bar">
             <!-- Filter by unit -->
@@ -202,7 +202,7 @@
     </div>
 
     <!-- Table -->
-    <div style="background:#0d1220;border:0.5px solid #1e2d4a;border-radius:8px;
+    <div style="background:#22313D;border:1px solid #3D5262;border-radius: 3px;
               overflow:hidden;">
         <table class="tbl">
             <thead>
@@ -218,7 +218,7 @@
             </thead>
             <tbody id="historyTableBody">
                 <tr>
-                    <td colspan="7" style="text-align:center;padding:40px;color:#2a4060;">
+                    <td colspan="7" style="text-align:center;padding:40px;color:#A9BBC7;">
                         <i class="fa fa-spinner fa-spin"></i> Memuat data...
                     </td>
                 </tr>
@@ -244,7 +244,7 @@ async function loadHistory() {
     const tbody = document.getElementById('historyTableBody');
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align:center;padding:40px;color:#2a4060;">
+        <td colspan="7" style="text-align:center;padding:40px;color:#A9BBC7;">
           <i class="fa fa-spinner fa-spin"></i> Memuat...
         </td>
       </tr>`;
@@ -271,19 +271,19 @@ async function loadHistory() {
 
         tbody.innerHTML = history.map((h, i) => `
         <tr>
-          <td style="color:#2a4060;">${i + 1}</td>
-          <td style="color:#c0d8f0;font-weight:500;">${h.unit_name || '—'}</td>
+          <td style="color:#A9BBC7;">${i + 1}</td>
+          <td style="color:#EDF2F5;font-weight:500;">${escHtml(h.unit_name || '—')}</td>
           <td>
-            <span class="type-badge">${h.type_name || '—'}</span>
+            <span class="type-badge">${escHtml(h.type_name || '—')}</span>
           </td>
-          <td style="font-family:monospace;color:#00cfff;">
+          <td style="font-family:monospace;color:#F2B233;">
             ${h.lat ? parseFloat(h.lat).toFixed(6) + '°' : (parseFloat(h.pos_x) * 100).toFixed(2) + '%'}
           </td>
-          <td style="font-family:monospace;color:#00cfff;">
+          <td style="font-family:monospace;color:#F2B233;">
             ${h.lng ? parseFloat(h.lng).toFixed(6) + '°' : (parseFloat(h.pos_y) * 100).toFixed(2) + '%'}
           </td>
-          <td>${h.moved_by_name || '—'}</td>
-          <td style="color:#3a5070;white-space:nowrap;">
+          <td>${escHtml(h.moved_by_name || '—')}</td>
+          <td style="color:#A9BBC7;white-space:nowrap;">
             ${formatTime(h.timestamp)}
           </td>
         </tr>`).join('');
@@ -291,7 +291,7 @@ async function loadHistory() {
     } catch (e) {
         tbody.innerHTML = `
         <tr>
-          <td colspan="7" style="text-align:center;padding:40px;color:#ff6070;">
+          <td colspan="7" style="text-align:center;padding:40px;color:#FF8A78;">
             Gagal memuat data histori.
           </td>
         </tr>`;
@@ -322,10 +322,10 @@ function resetAllHistory() {
         title: 'Reset Semua History?',
         html: `
       <div style="text-align:left;">
-        <p style="font-size:13px;color:#7090b0;margin-bottom:12px;">
+        <p style="font-size:15px;color:#A9BBC7;margin-bottom:12px;">
           Tindakan ini akan:
         </p>
-        <div style="font-size:12px;color:#7090b0;line-height:2;">
+        <div style="font-size:14px;color:#A9BBC7;line-height:2;">
           ✅ Unit tetap ada di peta pada posisi terakhir<br>
           🗑️ Semua log pergerakan akan dihapus<br>
           🔄 Trail semua unit akan direset<br>
@@ -333,11 +333,11 @@ function resetAllHistory() {
         </div>
       </div>`,
         icon: 'warning',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         showCancelButton: true,
-        confirmButtonColor: '#ff4455',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#FF8A78',
+        cancelButtonColor: '#A9BBC7',
         confirmButtonText: '<i class="fa fa-trash"></i> Ya, Reset Semua!',
         cancelButtonText: 'Batal',
     }).then(async (result) => {
@@ -356,7 +356,7 @@ function resetAllHistory() {
                 }
 
             } catch (e) {
-                toastr.error('Gagal reset history.');
+                toastr.error(apiError(e, 'Gagal reset history.'));
             }
         }
     });
@@ -374,42 +374,42 @@ async function resetUnitHistory() {
                 title: 'Tidak Ada Unit',
                 text: 'Belum ada unit yang terdaftar.',
                 icon: 'info',
-                background: '#0d1220',
-                color: '#c0d8f0',
-                confirmButtonColor: '#00cfff',
+                background: '#22313D',
+                color: '#EDF2F5',
+                confirmButtonColor: '#F2B233',
             });
             return;
         }
 
         const options = units.map(u =>
-            `<option value="${u.id}">${u.name} (${u.type_name || '?'})</option>`
+            `<option value="${u.id}">${escHtml(u.name)} (${escHtml(u.type_name || '?')})</option>`
         ).join('');
 
         Swal.fire({
             title: 'Reset History Per Unit',
-            background: '#0d1220',
-            color: '#c0d8f0',
+            background: '#22313D',
+            color: '#EDF2F5',
             html: `
         <div style="text-align:left;">
-          <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+          <label style="font-size:14px;color:#A9BBC7;
                         display:block;margin-bottom:6px;">PILIH UNIT</label>
           <select id="swalResetUnit"
-            style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;
-                   border-radius:6px;padding:9px 14px;font-size:12px;
-                   color:#c0d8f0;outline:none;">
+            style="width:100%;background:#18242E;border:1px solid #3D5262;
+                   border-radius: 3px;padding:9px 14px;font-size:14px;
+                   color:#EDF2F5;outline:none;">
             ${options}
           </select>
-          <div style="margin-top:12px;font-size:11px;color:#3a5070;
-                      background:#0a1220;border:0.5px solid #1e2d4a;
-                      border-radius:6px;padding:10px;line-height:1.8;">
+          <div style="margin-top:12px;font-size:14px;color:#A9BBC7;
+                      background:#18242E;border:1px solid #3D5262;
+                      border-radius: 3px;padding:10px;line-height:1.8;">
             ✅ Unit tetap di peta<br>
             🗑️ Log pergerakan unit ini dihapus<br>
             🔄 Trail unit ini direset
           </div>
         </div>`,
             showCancelButton: true,
-            confirmButtonColor: '#f59e0b',
-            cancelButtonColor: '#1e2d4a',
+            confirmButtonColor: '#FFB45E',
+            cancelButtonColor: '#A9BBC7',
             confirmButtonText: '<i class="fa fa-rotate-left"></i> Reset Unit Ini',
             cancelButtonText: 'Batal',
             preConfirm: () => {
@@ -436,7 +436,7 @@ async function resetUnitHistory() {
                     }
 
                 } catch (e) {
-                    toastr.error('Gagal reset history unit.');
+                    toastr.error(apiError(e, 'Gagal reset history unit.'));
                 }
             }
         });

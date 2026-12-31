@@ -32,7 +32,7 @@ class HistoryController extends BaseController
     public function getHistory()
     {
         $unitId = $this->request->getGet('unit_id');
-        $limit  = $this->request->getGet('limit') ?? 50;
+        $limit  = max(1, min(500, (int) ($this->request->getGet('limit') ?: 50)));
         $date   = $this->request->getGet('date');
 
         $builder = $this->historyModel
@@ -43,7 +43,8 @@ class HistoryController extends BaseController
         ->join('units',      'units.id = unit_history.unit_id',    'left')
         ->join('unit_types', 'unit_types.id = units.unit_type_id', 'left')
         ->join('users',      'users.id = unit_history.moved_by',   'left')
-        ->orderBy('unit_history.timestamp', 'DESC');
+        ->orderBy('unit_history.timestamp', 'DESC')
+        ->orderBy('unit_history.id', 'DESC');
 
         if ($unitId) $builder->where('unit_history.unit_id', $unitId);
         if ($date)   $builder->where('DATE(unit_history.timestamp)', $date);
@@ -56,17 +57,9 @@ class HistoryController extends BaseController
         ]);
     }
 
-    // Reset semua history
+    // Reset semua history (khusus superadmin, dijaga di Routes.php)
     public function resetAll()
     {
-        // Hanya superadmin
-        if (session()->get('role') !== 'superadmin') {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Akses ditolak.',
-            ]);
-        }
-
         $db = \Config\Database::connect();
 
         // Hapus semua history
@@ -81,17 +74,9 @@ class HistoryController extends BaseController
         ]);
     }
 
-    // Reset history per unit
+    // Reset history per unit (admin & superadmin, dijaga di Routes.php)
     public function resetByUnit($unitId)
     {
-        // Hanya superadmin & admin
-        if (!in_array(session()->get('role'), ['superadmin', 'admin'])) {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Akses ditolak.',
-            ]);
-        }
-
         $db = \Config\Database::connect();
 
         // Hapus history unit ini

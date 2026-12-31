@@ -7,6 +7,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use App\Models\UnitModel;
 use App\Models\UnitHistoryModel;
 use App\Models\MapModel;
+use App\Models\UnitTypeModel;
 
 class UnitController extends BaseController
 {
@@ -19,16 +20,6 @@ class UnitController extends BaseController
         $this->unitModel    = new UnitModel();
         $this->historyModel = new UnitHistoryModel();
         $this->mapModel     = new MapModel();
-
-        // Pastikan kolom lat dan lng tersedia di unit_history
-        $db = \Config\Database::connect();
-        if (!$db->fieldExists('lat', 'unit_history')) {
-            $forge = \Config\Database::forge();
-            $forge->addColumn('unit_history', [
-                'lat' => ['type' => 'DECIMAL', 'constraint' => '10,8', 'null' => true, 'after' => 'pos_y'],
-                'lng' => ['type' => 'DECIMAL', 'constraint' => '11,8', 'null' => true, 'after' => 'lat'],
-            ]);
-        }
     }
 
     // API — ambil semua unit aktif
@@ -56,7 +47,7 @@ class UnitController extends BaseController
         }
 
         $json        = $this->request->getJSON();
-        $name        = $json->name        ?? '';
+        $name        = trim((string) ($json->name ?? ''));
         $typeId      = $json->unit_type_id ?? null;
         $description = $json->description  ?? '';
         $isGoogle    = $map['map_type'] === 'google';
@@ -68,12 +59,24 @@ class UnitController extends BaseController
             ]);
         }
 
+        if (mb_strlen($name) > 100) {
+            return $this->fail(422, 'Nama maksimal 100 karakter.');
+        }
+        if (!(new UnitTypeModel())->find($typeId)) {
+            return $this->fail(422, 'Jenis unsur tidak ditemukan.');
+        }
+        if ($isGoogle && isset($json->lat, $json->lng)
+            && !($this->inRange($json->lat, -90, 90) && $this->inRange($json->lng, -180, 180))) {
+            return $this->fail(422, 'Koordinat tidak valid.');
+        }
+
         $insertData = [
             'name'         => $name,
             'description'  => $description,
             'unit_type_id' => $typeId,
             'map_id'       => $map['id'],
             'status'       => 'active',
+            'side'         => $this->side($json->side ?? null) ?? 'kawan',
             'created_by'   => session()->get('user_id'),
             'created_at'   => date('Y-m-d H:i:s'),
         ];
@@ -118,44 +121,57 @@ class UnitController extends BaseController
     // Update posisi — support lat/lng
     public function updatePosition($id)
     {
-        $data  = $this->request->getJSON();
-        $posX  = $data->pos_x ?? null;
-        $posY  = $data->pos_y ?? null;
-        $lat   = $data->lat   ?? null;
-        $lng   = $data->lng   ?? null;
-
-        $updateData = ['updated_at' => date('Y-m-d H:i:s')];
-        $histData   = [
-            'unit_id'   => $id,
-            'moved_by'  => session()->get('user_id'),
-            'timestamp' => date('Y-m-d H:i:s'),
-        ];
-
-        if ($lat !== null && $lng !== null) {
-            $updateData['lat']   = $lat;
-            $updateData['lng']   = $lng;
-            $histData['lat']     = $lat;
-            $histData['lng']     = $lng;
-            $histData['pos_x']   = 0.5;
-            $histData['pos_y']   = 0.5;
-        } else {
-            $updateData['pos_x'] = $posX;
-            $updateData['pos_y'] = $posY;
-            $histData['pos_x']   = $posX;
-            $histData['pos_y']   = $posY;
+        $unit = $this->unitModel->where('status', 'active')->find($id);
+        if (!$unit) {
+            return $this->fail(404, 'Unit tidak ditemukan.');
         }
 
-        $this->unitModel->update($id, $updateData);
-        $this->historyModel->insert($histData);
+        $data = $this->request->getJSON();
+        $lat  = $data->lat   ?? null;
+        $lng  = $data->lng   ?? null;
+        $posX = $data->pos_x ?? null;
+        $posY = $data->pos_y ?? null;
 
+        if ($this->inRange($lat, -90, 90) && $this->inRange($lng, -180, 180)) {
+            $position = ['lat' => $lat, 'lng' => $lng];
+            $history  = $position + ['pos_x' => 0.5, 'pos_y' => 0.5];
+        } elseif ($this->inRange($posX, 0, 1) && $this->inRange($posY, 0, 1)) {
+            $position = ['pos_x' => $posX, 'pos_y' => $posY];
+            $history  = $position;
+        } else {
+            return $this->fail(422, 'Koordinat tidak valid.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $db  = \Config\Database::connect();
+        $db->transStart();
+        $this->unitModel->update($id, $position + ['updated_at' => $now]);
+        $this->historyModel->insert($history + [
+            'unit_id'   => $id,
+            'moved_by'  => session()->get('user_id'),
+            'timestamp' => $now,
+        ]);
+        $db->transComplete();
+
+        if (!$db->transStatus()) {
+            return $this->fail(500, 'Posisi gagal disimpan.');
+        }
         return $this->response->setJSON(['status' => 'ok']);
     }
 
     // API — edit nama unit
     public function update($id)
     {
-        $name        = $this->request->getJSON()->name        ?? '';
-        $description = $this->request->getJSON()->description  ?? null;
+        $json        = $this->request->getJSON();
+        $name        = trim((string) ($json->name ?? ''));
+        $description = $json->description ?? null;
+
+        if (!$this->unitModel->find($id)) {
+            return $this->fail(404, 'Unit tidak ditemukan.');
+        }
+        if (mb_strlen($name) > 100) {
+            return $this->fail(422, 'Nama maksimal 100 karakter.');
+        }
 
         if (empty($name)) {
             return $this->response->setJSON([
@@ -165,6 +181,15 @@ class UnitController extends BaseController
         }
 
         $updateData = ['name' => $name];
+
+        // Update pihak kalau dikirim
+        if (isset($json->side)) {
+            $side = $this->side($json->side);
+            if (!$side) {
+                return $this->fail(422, 'Pihak tidak valid.');
+            }
+            $updateData['side'] = $side;
+        }
 
         // Update description kalau dikirim
         if ($description !== null) {
@@ -182,30 +207,29 @@ class UnitController extends BaseController
         return $this->response->setJSON(['status' => 'ok']);
     }
 
-    // API — ambil histori unit
-    public function getHistory()
+    // API — jejak terakhir tiap unit di peta aktif.
+    // Dihitung per unit, supaya jejak unit yang jarang bergerak tidak hilang
+    // karena tertutup unit lain yang sering bergerak.
+    public function getTrails()
     {
-        $limit   = $this->request->getGet('limit') ?? 20;
-        $unitId  = $this->request->getGet('unit_id') ?? null;
+        $map = $this->mapModel->getActiveMap();
+        if (!$map) {
+            return $this->response->setJSON(['status' => 'ok', 'history' => []]);
+        }
 
-        $builder = $this->historyModel
-        ->select('unit_history.*, units.name as unit_name,
-                unit_types.name as type_name,
-                unit_types.color,                    
-                users.name as moved_by_name')
-        ->join('units',      'units.id = unit_history.unit_id',    'left')
-        ->join('unit_types', 'unit_types.id = units.unit_type_id', 'left')
-        ->join('users',      'users.id = unit_history.moved_by',   'left')
-        ->orderBy('unit_history.timestamp', 'DESC');
+        $rows = \Config\Database::connect()->query(
+            'SELECT * FROM (
+                SELECT h.id, h.unit_id, h.pos_x, h.pos_y, h.lat, h.lng, h.timestamp, t.color,
+                       ROW_NUMBER() OVER (PARTITION BY h.unit_id ORDER BY h.id DESC) AS urutan
+                FROM unit_history h
+                JOIN units u ON u.id = h.unit_id
+                LEFT JOIN unit_types t ON t.id = u.unit_type_id
+                WHERE u.status = ? AND u.has_start_point = 1 AND u.map_id = ?
+            ) x WHERE urutan <= 16 ORDER BY id DESC',
+            ['active', $map['id']]
+        )->getResultArray();
 
-        if ($unitId) $builder->where('unit_history.unit_id', $unitId);
-
-        $history = $builder->findAll($limit);
-
-        return $this->response->setJSON([
-            'status'  => 'ok',
-            'history' => $history,
-        ]);
+        return $this->response->setJSON(['status' => 'ok', 'history' => $rows]);
     }
 
     // API — set titik awal unit
@@ -218,6 +242,9 @@ class UnitController extends BaseController
                 'message' => 'Unit tidak ditemukan.',
             ]);
         }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
 
         // Hapus histori lama unit ini
         $this->historyModel->where('unit_id', $id)->delete();
@@ -236,10 +263,29 @@ class UnitController extends BaseController
 
         // Tandai unit sudah punya titik awal
         $this->unitModel->update($id, ['has_start_point' => 1]);
+        $db->transComplete();
 
         return $this->response->setJSON([
             'status'  => 'ok',
             'message' => 'Titik awal berhasil disimpan!',
+        ]);
+    }
+
+    private function side($value): ?string
+    {
+        return in_array($value, ['kawan', 'lawan', 'netral'], true) ? $value : null;
+    }
+
+    private function inRange($value, float $min, float $max): bool
+    {
+        return is_numeric($value) && $value >= $min && $value <= $max;
+    }
+
+    private function fail(int $code, string $message)
+    {
+        return $this->response->setStatusCode($code)->setJSON([
+            'status'  => 'error',
+            'message' => $message,
         ]);
     }
 }

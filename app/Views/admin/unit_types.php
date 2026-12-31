@@ -1,22 +1,29 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('extra_css') ?>
+<style>
+/* Ikon unsur umumnya berwarna gelap, jadi alasnya terang */
+div:has(> img[alt="icon"]), #editIconPreview, #addIconPreview { background: #E9EFF1 !important; }
+</style>
+<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
-<div style="flex:1;overflow-y:auto;padding:24px;background:#0a0e1a;">
+<div style="flex:1;overflow-y:auto;padding:24px;background:#18242E;">
 
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
         <div>
-            <div style="font-size:16px;font-weight:500;color:#c0d8f0;letter-spacing:1px;">
+            <div style="font-size:16px;font-weight:500;color:#EDF2F5;">
                 Unit Types
             </div>
-            <div style="font-size:11px;color:#3a5070;margin-top:4px;">
+            <div style="font-size:14px;color:#A9BBC7;margin-top:4px;">
                 Kelola jenis unsur dan icon-nya
             </div>
         </div>
-        <button onclick="openAddModal()" style="background:#00cfff18;border:0.5px solid #00cfff55;color:#00cfff;
-                   font-size:12px;padding:8px 16px;border-radius:6px;cursor:pointer;
+        <button onclick="openAddModal()" style="background:#F2B23318;border:1px solid #F2B23355;color:#F2B233;
+                   font-size:14px;padding:8px 16px;border-radius: 3px;cursor:pointer;
                    display:flex;align-items:center;gap:8px;">
-            <i class="fa fa-plus" style="font-size:11px;"></i> Tambah Jenis Unsur
+            <i class="fa fa-plus" style="font-size:14px;"></i> Tambah Jenis Unsur
         </button>
     </div>
 
@@ -25,60 +32,60 @@
               gap:12px;" id="unitTypeGrid">
 
         <?php if (empty($unitTypes)): ?>
-        <div style="grid-column:1/-1;background:#0d1220;border:0.5px solid #1e2d4a;
-                  border-radius:8px;padding:40px;text-align:center;color:#2a4060;
-                  font-size:12px;">
+        <div style="grid-column:1/-1;background:#22313D;border:1px solid #3D5262;
+                  border-radius: 3px;padding:40px;text-align:center;color:#A9BBC7;
+                  font-size:14px;">
             <i class="fa fa-layer-group" style="font-size:32px;margin-bottom:12px;display:block;"></i>
             Belum ada jenis unsur. Tambahkan sekarang!
         </div>
         <?php else: ?>
         <?php foreach ($unitTypes as $type): ?>
-        <div style="background:#0d1220;border:0.5px solid #1e2d4a;border-radius:10px;
+        <div style="background:#22313D;border:1px solid #3D5262;border-radius: 3px;
                   padding:16px;display:flex;flex-direction:column;align-items:center;
-                  gap:10px;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#00cfff33'"
-            onmouseout="this.style.borderColor='#1e2d4a'">
+                  gap:10px;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#F2B23333'"
+            onmouseout="this.style.borderColor='#3D5262'">
 
             <!-- Icon -->
-            <div style="width:56px;height:56px;border-radius:50%;background:#0a1628;
-                    border:0.5px solid #1e2d4a;display:flex;align-items:center;
+            <div style="width:56px;height:56px;border-radius:50%;background:#18242E;
+                    border:1px solid #3D5262;display:flex;align-items:center;
                     justify-content:center;overflow:hidden;">
                 <?php if ($type['icon_path']): ?>
                 <img src="/<?= $type['icon_path'] ?>" alt="icon" style="width:36px;height:36px;object-fit:contain;">
                 <?php else: ?>
-                <i class="fa fa-question" style="color:#2a4060;font-size:20px;"></i>
+                <i class="fa fa-question" style="color:#A9BBC7;font-size:20px;"></i>
                 <?php endif; ?>
             </div>
 
             <!-- Name -->
-            <div style="font-size:13px;font-weight:500;color:#c0d8f0;text-align:center;">
+            <div style="font-size:15px;font-weight:500;color:#EDF2F5;text-align:center;">
                 <?= esc($type['name']) ?>
             </div>
 
             <!-- Creator -->
-            <div style="font-size:10px;color:#2a4060;text-align:center;">
+            <div style="font-size:13px;color:#A9BBC7;text-align:center;">
                 by <?= esc($type['creator_name'] ?? 'Unknown') ?>
             </div>
 
             <div style="display:flex;align-items:center;gap:6px;">
                 <div style="width:28px;height:4px;border-radius:2px;
-                    background:<?= $type['color'] ?? '#00cfff' ?>;
+                    background:<?= esc($type['color'] ?? '#F2B233', 'attr') ?>;
                     opacity:0.8;"></div>
-                <span style="font-size:10px;color:#2a4060;">Trail color</span>
+                <span style="font-size:13px;color:#A9BBC7;">Trail color</span>
             </div>
 
             <!-- Actions -->
             <div style="display:flex;gap:6px;width:100%;">
                 <button
-                    onclick="openEditModal(<?= $type['id'] ?>, '<?= esc($type['name']) ?>', '<?= $type['icon_path'] ?>', '<?= $type['color'] ?? '#00cfff' ?>')"
-                    style="flex:1;font-size:11px;padding:6px;border-radius:5px;
-                        background:#00cfff18;color:#00cfff;border:0.5px solid #00cfff44;
+                    onclick="openEditModal(<?= $type['id'] ?>, <?= js_attr($type['name']) ?>, <?= js_attr($type['icon_path']) ?>, <?= js_attr($type['color'] ?? '#F2B233') ?>)"
+                    style="flex:1;font-size:14px;padding:6px;border-radius: 3px;
+                        background:#F2B23318;color:#F2B233;border:1px solid #F2B23344;
                         cursor:pointer;">
-                    <i class="fa fa-pen" style="font-size:10px;"></i> Edit
+                    <i class="fa fa-pen" style="font-size:13px;"></i> Edit
                 </button>
-                <button onclick="confirmDelete(<?= $type['id'] ?>, '<?= esc($type['name']) ?>')" style="flex:1;font-size:11px;padding:6px;border-radius:5px;
-                        background:#ff445518;color:#ff6070;border:0.5px solid #ff445544;
+                <button onclick="confirmDelete(<?= $type['id'] ?>, <?= js_attr($type['name']) ?>)" style="flex:1;font-size:14px;padding:6px;border-radius: 3px;
+                        background:#FF8A7818;color:#FF8A78;border:1px solid #FF8A7844;
                         cursor:pointer;">
-                    <i class="fa fa-trash" style="font-size:10px;"></i> Hapus
+                    <i class="fa fa-trash" style="font-size:13px;"></i> Hapus
                 </button>
             </div>
         </div>
@@ -88,13 +95,13 @@
 </div>
 
 <!-- ── MODAL TAMBAH ── -->
-<div id="modalAdd" style="display:none;position:fixed;inset:0;background:#000000aa;
+<div id="modalAdd" style="display:none;position:fixed;inset:0;background:#0F1A23aa;
                         z-index:1000;align-items:center;justify-content:center;">
-    <div style="background:#0d1220;border:0.5px solid #1e2d4a;border-radius:12px;
+    <div style="background:#22313D;border:1px solid #3D5262;border-radius: 3px;
     padding:24px;width:100%;max-width:420px;margin:20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-            <div style="font-size:14px;font-weight:500;color:#c0d8f0;">Tambah Jenis Unsur</div>
-            <div onclick="closeAddModal()" style="color:#3a5070;cursor:pointer;font-size:18px;line-height:1;">&times;
+            <div style="font-size:15px;font-weight:500;color:#EDF2F5;">Tambah Jenis Unsur</div>
+            <div onclick="closeAddModal()" style="color:#A9BBC7;cursor:pointer;font-size:18px;line-height:1;">&times;
             </div>
         </div>
 
@@ -102,21 +109,21 @@
             <?= csrf_field() ?>
 
             <div style="margin-bottom:16px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                       display:block;margin-bottom:6px;">NAMA JENIS UNSUR *</label>
-                <input type="text" name="name" placeholder="cth: KRI, Pesawat, Tank, Heli" style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;
-                      border-radius:6px;padding:9px 14px;font-size:12px;
-                      color:#c0d8f0;outline:none;" required>
+                <input type="text" name="name" placeholder="cth: KRI, Pesawat, Tank, Heli" style="width:100%;background:#18242E;border:1px solid #3D5262;
+                      border-radius: 3px;padding:9px 14px;font-size:14px;
+                      color:#EDF2F5;outline:none;" required>
             </div>
 
             <div style="margin-bottom:16px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                 display:block;margin-bottom:6px;">WARNA TRAIL</label>
                 <div style="display:flex;align-items:center;gap:10px;">
                     <input type="color" name="color" id="addColor" value="#00cfff" style="width:40px;height:36px;border:0.5px solid #1e2d4a;
-                  border-radius:6px;background:#0a1220;cursor:pointer;padding:2px;">
+                  border-radius: 3px;background:#18242E;cursor:pointer;padding:2px;">
                     <div style="flex:1;">
-                        <div style="font-size:11px;color:#2a4060;">
+                        <div style="font-size:14px;color:#A9BBC7;">
                             Warna untuk garis trail pergerakan unit ini di peta
                         </div>
                         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;" id="addColorPresets">
@@ -150,41 +157,41 @@
             </div>
 
             <div style="margin-bottom:20px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                       display:block;margin-bottom:6px;">ICON (PNG / JPG / SVG)</label>
 
                 <!-- Preview area -->
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <div id="addIconPreview" style="width:60px;height:60px;border-radius:50%;background:#0a1628;
-                      border:0.5px solid #1e2d4a;display:flex;align-items:center;
+                    <div id="addIconPreview" style="width:60px;height:60px;border-radius:50%;background:#18242E;
+                      border:1px solid #3D5262;display:flex;align-items:center;
                       justify-content:center;flex-shrink:0;">
-                        <i class="fa fa-image" style="color:#2a4060;font-size:20px;"></i>
+                        <i class="fa fa-image" style="color:#A9BBC7;font-size:20px;"></i>
                     </div>
                     <div style="flex:1;">
-                        <div onclick="document.getElementById('addIconFile').click()" style="background:#0a1220;border:0.5px dashed #1e2d4a;border-radius:6px;
-                        padding:10px;text-align:center;cursor:pointer;font-size:11px;
-                        color:#2a4060;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#00cfff44'"
-                            onmouseout="this.style.borderColor='#1e2d4a'">
+                        <div onclick="document.getElementById('addIconFile').click()" style="background:#18242E;border:0.5px dashed #3D5262;border-radius: 3px;
+                        padding:10px;text-align:center;cursor:pointer;font-size:14px;
+                        color:#A9BBC7;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#F2B23344'"
+                            onmouseout="this.style.borderColor='#3D5262'">
                             <i class="fa fa-upload" style="margin-right:6px;"></i>Pilih File
                         </div>
-                        <div style="font-size:10px;color:#1a2a40;margin-top:4px;">
+                        <div style="font-size:13px;color:#3D5262;margin-top:4px;">
                             Opsional. Max 2MB
                         </div>
                     </div>
                 </div>
-                <input type="file" id="addIconFile" name="icon_file" accept=".png,.jpg,.jpeg,.svg" style="display:none;"
+                <input type="file" id="addIconFile" name="icon_file" accept=".png,.jpg,.jpeg" style="display:none;"
                     onchange="previewIcon(this, 'addIconPreview')">
             </div>
 
             <div style="display:flex;gap:8px;">
-                <button type="button" onclick="closeAddModal()" style="flex:1;padding:9px;border-radius:6px;font-size:12px;
-                       background:transparent;border:0.5px solid #1e2d4a;
-                       color:#5070a0;cursor:pointer;">
+                <button type="button" onclick="closeAddModal()" style="flex:1;padding:9px;border-radius: 3px;font-size:14px;
+                       background:transparent;border:1px solid #3D5262;
+                       color:#A9BBC7;cursor:pointer;">
                     Batal
                 </button>
-                <button type="submit" style="flex:1;padding:9px;border-radius:6px;font-size:12px;
-                       background:#00cfff18;border:0.5px solid #00cfff55;
-                       color:#00cfff;cursor:pointer;">
+                <button type="submit" style="flex:1;padding:9px;border-radius: 3px;font-size:14px;
+                       background:#F2B23318;border:1px solid #F2B23355;
+                       color:#F2B233;cursor:pointer;">
                     <i class="fa fa-plus me-1"></i> Tambah
                 </button>
             </div>
@@ -193,13 +200,13 @@
 </div>
 
 <!-- ── MODAL EDIT ── -->
-<div id="modalEdit" style="display:none;position:fixed;inset:0;background:#000000aa;
+<div id="modalEdit" style="display:none;position:fixed;inset:0;background:#0F1A23aa;
                             z-index:1000;align-items:center;justify-content:center;">
-    <div style="background:#0d1220;border:0.5px solid #1e2d4a;border-radius:12px;
+    <div style="background:#22313D;border:1px solid #3D5262;border-radius: 3px;
               padding:24px;width:100%;max-width:420px;margin:20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-            <div style="font-size:14px;font-weight:500;color:#c0d8f0;">Edit Jenis Unsur</div>
-            <div onclick="closeEditModal()" style="color:#3a5070;cursor:pointer;font-size:18px;line-height:1;">&times;
+            <div style="font-size:15px;font-weight:500;color:#EDF2F5;">Edit Jenis Unsur</div>
+            <div onclick="closeEditModal()" style="color:#A9BBC7;cursor:pointer;font-size:18px;line-height:1;">&times;
             </div>
         </div>
 
@@ -207,19 +214,19 @@
             <?= csrf_field() ?>
 
             <div style="margin-bottom:16px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                       display:block;margin-bottom:6px;">NAMA JENIS UNSUR *</label>
-                <input type="text" id="editName" name="name" style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;
-                      border-radius:6px;padding:9px 14px;font-size:12px;
-                      color:#c0d8f0;outline:none;" required>
+                <input type="text" id="editName" name="name" style="width:100%;background:#18242E;border:1px solid #3D5262;
+                      border-radius: 3px;padding:9px 14px;font-size:14px;
+                      color:#EDF2F5;outline:none;" required>
             </div>
 
             <div style="margin-bottom:16px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                 display:block;margin-bottom:6px;">WARNA TRAIL</label>
                 <div style="display:flex;align-items:center;gap:10px;">
                     <input type="color" name="color" id="editColor" value="#00cfff" style="width:40px;height:36px;border:0.5px solid #1e2d4a;
-                  border-radius:6px;background:#0a1220;cursor:pointer;padding:2px;">
+                  border-radius: 3px;background:#18242E;cursor:pointer;padding:2px;">
                     <div style="flex:1;">
                         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
                             <div onclick="setColor('editColor','#00cfff')"
@@ -252,35 +259,35 @@
             </div>
 
             <div style="margin-bottom:20px;">
-                <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
+                <label style="font-size:14px;color:#A9BBC7;
                       display:block;margin-bottom:6px;">GANTI ICON (opsional)</label>
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <div id="editIconPreview" style="width:60px;height:60px;border-radius:50%;background:#0a1628;
-                      border:0.5px solid #1e2d4a;display:flex;align-items:center;
+                    <div id="editIconPreview" style="width:60px;height:60px;border-radius:50%;background:#18242E;
+                      border:1px solid #3D5262;display:flex;align-items:center;
                       justify-content:center;flex-shrink:0;overflow:hidden;">
                     </div>
                     <div style="flex:1;">
-                        <div onclick="document.getElementById('editIconFile').click()" style="background:#0a1220;border:0.5px dashed #1e2d4a;border-radius:6px;
-                        padding:10px;text-align:center;cursor:pointer;font-size:11px;
-                        color:#2a4060;" onmouseover="this.style.borderColor='#00cfff44'"
-                            onmouseout="this.style.borderColor='#1e2d4a'">
+                        <div onclick="document.getElementById('editIconFile').click()" style="background:#18242E;border:0.5px dashed #3D5262;border-radius: 3px;
+                        padding:10px;text-align:center;cursor:pointer;font-size:14px;
+                        color:#A9BBC7;" onmouseover="this.style.borderColor='#F2B23344'"
+                            onmouseout="this.style.borderColor='#3D5262'">
                             <i class="fa fa-upload" style="margin-right:6px;"></i>Ganti Icon
                         </div>
                     </div>
                 </div>
-                <input type="file" id="editIconFile" name="icon_file" accept=".png,.jpg,.jpeg,.svg"
+                <input type="file" id="editIconFile" name="icon_file" accept=".png,.jpg,.jpeg"
                     style="display:none;" onchange="previewIcon(this, 'editIconPreview')">
             </div>
 
             <div style="display:flex;gap:8px;">
-                <button type="button" onclick="closeEditModal()" style="flex:1;padding:9px;border-radius:6px;font-size:12px;
-                       background:transparent;border:0.5px solid #1e2d4a;
-                       color:#5070a0;cursor:pointer;">
+                <button type="button" onclick="closeEditModal()" style="flex:1;padding:9px;border-radius: 3px;font-size:14px;
+                       background:transparent;border:1px solid #3D5262;
+                       color:#A9BBC7;cursor:pointer;">
                     Batal
                 </button>
-                <button type="submit" style="flex:1;padding:9px;border-radius:6px;font-size:12px;
-                       background:#00cfff18;border:0.5px solid #00cfff55;
-                       color:#00cfff;cursor:pointer;">
+                <button type="submit" style="flex:1;padding:9px;border-radius: 3px;font-size:14px;
+                       background:#F2B23318;border:1px solid #F2B23355;
+                       color:#F2B233;cursor:pointer;">
                     <i class="fa fa-floppy-disk me-1"></i> Simpan
                 </button>
             </div>
@@ -304,17 +311,17 @@ function closeAddModal() {
 // ── Modal Edit ──
 function openEditModal(id, name, iconPath, color) {
     document.getElementById('editName').value = name;
-    document.getElementById('editColor').value = color || '#00cfff';
+    document.getElementById('editColor').value = color || '#F2B233';
     document.getElementById('editForm').action = '/unit-types/update/' + id;
 
     // Tampilkan icon preview
     const preview = document.getElementById('editIconPreview');
     if (iconPath && iconPath !== 'null') {
         preview.innerHTML =
-            '<img src="/' + iconPath + '" style="width:36px;height:36px;object-fit:contain;">';
+            '<img src="/' + escHtml(iconPath) + '" style="width:36px;height:36px;object-fit:contain;">';
     } else {
         preview.innerHTML =
-            '<i class="fa fa-image" style="color:#2a4060;font-size:20px;"></i>';
+            '<i class="fa fa-image" style="color:#A9BBC7;font-size:20px;"></i>';
     }
 
     document.getElementById('modalEdit').style.display = 'flex';
@@ -346,19 +353,19 @@ function setColor(inputId, color) {
 function confirmDelete(id, name) {
     Swal.fire({
         title: 'Hapus Jenis Unsur?',
-        html: 'Jenis unsur <strong style="color:#00cfff">' + name +
+        html: 'Jenis unsur <strong style="color:#F2B233">' + escHtml(name) +
             '</strong> akan dihapus permanen.',
         icon: 'warning',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         showCancelButton: true,
-        confirmButtonColor: '#ff4455',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#FF8A78',
+        cancelButtonColor: '#A9BBC7',
         confirmButtonText: 'Ya, Hapus!',
         cancelButtonText: 'Batal',
     }).then((result) => {
         if (result.isConfirmed) {
-            window.location = '/unit-types/delete/' + id;
+            postTo('/unit-types/delete/' + id);
         }
     });
 }

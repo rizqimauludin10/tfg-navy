@@ -1,15 +1,29 @@
 <?php
 
 /**
- * The goal of this file is to allow developers a location
- * where they can overwrite core procedural functions and
- * replace them with their own. This file is loaded during
- * the bootstrap process and is called during the framework's
- * execution.
- *
- * This can be looked at as a `master helper` file that is
- * loaded early on, and may also contain additional functions
- * that you'd like to use throughout your entire application
- *
- * @see: https://codeigniter.com/user_guide/extending/common.html
+ * Fungsi bantu global aplikasi TFG.
  */
+
+if (!function_exists('js_value')) {
+    /**
+     * Ubah nilai PHP jadi literal JavaScript yang aman ditaruh di dalam <script>.
+     */
+    function js_value($value): string
+    {
+        return json_encode(
+            $value,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+    }
+}
+
+if (!function_exists('js_attr')) {
+    /**
+     * Sama seperti js_value(), tapi untuk atribut HTML, misal onclick="fn(<?= js_attr($nama) ?>)".
+     */
+    function js_attr($value): string
+    {
+        return htmlspecialchars(js_value($value), ENT_QUOTES, 'UTF-8');
+    }
+}

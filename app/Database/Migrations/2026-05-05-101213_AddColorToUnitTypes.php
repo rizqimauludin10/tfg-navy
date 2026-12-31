@@ -8,6 +8,11 @@ class AddColorToUnitTypes extends Migration
 {
     public function up()
     {
+        // Di sebagian database kolom ini sudah ditambahkan manual
+        if ($this->db->fieldExists('color', 'unit_types')) {
+            return;
+        }
+
         $this->forge->addColumn('unit_types', [
             'color' => [
                 'type'       => 'VARCHAR',

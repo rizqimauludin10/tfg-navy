@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
+use App\Models\UnitModel;
 use App\Models\UnitTypeModel;
 
 
@@ -31,7 +32,7 @@ class UnitTypeController extends BaseController
     {
         $name = $this->request->getPost('name');
         $file = $this->request->getFile('icon_file');
-        $color = $this->request->getPost('color') ?? '#00cfff';
+        $color = $this->cleanColor();
 
         if (empty($name)) {
             return redirect()->back()->with('error', 'Nama jenis unsur wajib diisi.');
@@ -41,9 +42,9 @@ class UnitTypeController extends BaseController
 
         // Upload icon jika ada
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $allowed = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/jpg'];
+            $allowed = ['image/jpeg', 'image/png'];
             if (!in_array($file->getMimeType(), $allowed)) {
-                return redirect()->back()->with('error', 'Format icon harus PNG, JPG, atau SVG.');
+                return redirect()->back()->with('error', 'Format icon harus PNG atau JPG.');
             }
             $newName  = $file->getRandomName();
             $file->move(FCPATH . 'assets/uploads/icons', $newName);
@@ -74,14 +75,14 @@ class UnitTypeController extends BaseController
 
         $updateData = [
             'name'  => $name,
-            'color' => $this->request->getPost('color') ?? '#00cfff', // ← tambahkan
+            'color' => $this->cleanColor(),
         ];
 
         // Ganti icon jika ada file baru
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $allowed = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/jpg'];
+            $allowed = ['image/jpeg', 'image/png'];
             if (!in_array($file->getMimeType(), $allowed)) {
-                return redirect()->back()->with('error', 'Format icon harus PNG, JPG, atau SVG.');
+                return redirect()->back()->with('error', 'Format icon harus PNG atau JPG.');
             }
 
             // Hapus icon lama
@@ -104,6 +105,11 @@ class UnitTypeController extends BaseController
     {
         $type = $this->unitTypeModel->find($id);
         if ($type) {
+            $used = (new UnitModel())->where('unit_type_id', $id)->where('status', 'active')->countAllResults();
+            if ($used > 0) {
+                return redirect()->back()->with('error', 'Jenis unsur masih dipakai ' . $used . ' unit aktif.');
+            }
+
             if ($type['icon_path'] && file_exists(FCPATH . $type['icon_path'])) {
                 unlink(FCPATH . $type['icon_path']);
             }
@@ -120,5 +126,12 @@ class UnitTypeController extends BaseController
             'status' => 'ok',
             'types'  => $types,
         ]);
+    }
+
+    // Hanya terima warna format #rrggbb
+    private function cleanColor(): string
+    {
+        $color = (string) $this->request->getPost('color');
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? $color : '#00cfff';
     }
 }

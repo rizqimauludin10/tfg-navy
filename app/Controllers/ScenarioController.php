@@ -1,5 +1,7 @@
 <?php
 namespace App\Controllers;
+
+use App\Libraries\PhaseDocument;
 use App\Models\ScenarioModel;
 use App\Models\WaypointModel;
 use App\Models\UnitModel;
@@ -30,179 +32,190 @@ class ScenarioController extends BaseController
         return view('scenario/index', $data);
     }
 
-    // Halaman detail/edit scenario
-    public function detail($id)
+    // Halaman Susun: editor skenario per fase
+    public function susun($id)
     {
-        $scenario = $this->scenarioModel->getWithWaypoints($id);
-        if (!$scenario) {
-            return redirect()->to('/scenarios')->with('error', 'Scenario tidak ditemukan.');
+        return $this->board($id, 'susun');
+    }
+
+    // Halaman Paparan: layar penuh untuk proyektor
+    public function paparan($id)
+    {
+        return $this->board($id, 'paparan');
+    }
+
+    private function board($id, string $mode)
+    {
+        $scenario = $this->scenarioModel->find($id);
+        $map      = $scenario ? $this->mapModel->find($scenario['map_id']) : null;
+
+        if (!$scenario || !$map) {
+            return redirect()->to('/scenarios')->with(
+                'error',
+                $scenario ? 'Peta untuk skenario ini sudah dihapus.' : 'Skenario tidak ditemukan.'
+            );
         }
 
-        $map   = $this->mapModel->find($scenario['map_id']);
-        $units = $this->unitModel->getAllWithType($scenario['map_id']);
-
-        $data = [
-            'title'    => 'Detail Scenario',
+        return view('scenario/board', [
+            'mode'     => $mode,
             'scenario' => $scenario,
             'map'      => $map,
-            'units'    => $units,
-        ];
-        return view('scenario/detail', $data);
+            'canEdit'  => in_array(session()->get('role'), ['admin', 'superadmin'], true),
+        ]);
     }
 
     // Buat scenario baru
     public function store()
     {
-        $map = $this->mapModel->getActiveMap();
+        $map  = $this->mapModel->getActiveMap();
+        $name = trim((string) $this->request->getPost('name'));
+
+        if ($name === '' || !$map) {
+            return redirect()->to('/scenarios')->with(
+                'error',
+                $map ? 'Nama scenario wajib diisi.' : 'Aktifkan peta dulu sebelum membuat scenario.'
+            );
+        }
 
         $this->scenarioModel->insert([
-            'name'       => $this->request->getPost('name'),
+            'name'       => $name,
             'description'=> $this->request->getPost('description'),
-            'map_id'     => $map ? $map['id'] : null,
+            'map_id'     => $map['id'],
             'start_time' => $this->request->getPost('start_time') ?: '08:00:00',
             'speed'      => $this->request->getPost('speed') ?: 1,
             'status'     => 'draft',
+            'phases'     => json_encode([$this->firstPhase($map)]),
             'created_by' => session()->get('user_id'),
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
-        return redirect()->to('/scenarios')->with('success', 'Scenario berhasil dibuat!');
+        return redirect()->to('/scenarios/susun/' . $this->scenarioModel->getInsertID());
     }
 
-    // Update scenario
-    public function update($id)
+    // Fase pertama = posisi unit di Live Map saat ini
+    private function firstPhase(array $map): array
     {
-        $this->scenarioModel->update($id, [
-            'name'        => $this->request->getPost('name'),
-            'description' => $this->request->getPost('description'),
-            'start_time'  => $this->request->getPost('start_time'),
-            'speed'       => $this->request->getPost('speed'),
+        $google = $map['map_type'] === 'google';
+        $pos    = [];
+        foreach ($this->unitModel->getAllWithType($map['id']) as $u) {
+            $point = $google ? [$u['lat'], $u['lng']] : [$u['pos_x'], $u['pos_y']];
+            if ($point[0] !== null && $point[1] !== null) {
+                $pos[$u['id']] = array_map('floatval', $point);
+            }
+        }
+        return [
+            'id' => bin2hex(random_bytes(4)), 'name' => 'Posisi awal', 'note' => '', 'm' => 480,
+            'pos' => (object) $pos, 'via' => (object) [], 'draw' => [],
+        ];
+    }
+
+    // Duplikat skenario, termasuk waypoint lama bila belum dikonversi
+    public function duplicate($id)
+    {
+        $source = $this->scenarioModel->find($id);
+        if (!$source) {
+            return redirect()->to('/scenarios')->with('error', 'Skenario tidak ditemukan.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+        $this->scenarioModel->insert([
+            'name'       => mb_substr($source['name'], 0, 90) . ' (salinan)',
+            'revision'   => 0,
+            'created_by' => session()->get('user_id'),
+            'created_at' => date('Y-m-d H:i:s'),
+        ] + array_diff_key($source, ['id' => 1, 'updated_at' => 1]));
+        $newId = $this->scenarioModel->getInsertID();
+
+        $rows = $this->waypointModel->where('scenario_id', $id)->findAll();
+        foreach ($rows as &$row) {
+            unset($row['id']);
+            $row['scenario_id'] = $newId;
+        }
+        unset($row);
+        if ($rows) {
+            $this->waypointModel->insertBatch($rows);
+        }
+        $db->transComplete();
+
+        return redirect()->to('/scenarios/susun/' . $newId);
+    }
+
+    // API — isi skenario untuk halaman Susun dan Paparan
+    public function getPhases($id)
+    {
+        $scenario = $this->scenarioModel->find($id);
+        $map      = $scenario ? $this->mapModel->find($scenario['map_id']) : null;
+        if (!$map) {
+            return $this->fail(404, 'Skenario tidak ditemukan.');
+        }
+
+        $phases = json_decode($scenario['phases'] ?? '', false);
+
+        return $this->response->setHeader('Cache-Control', 'no-store')->setJSON([
+            'status'     => 'ok',
+            'name'       => $scenario['name'],
+            'revision'   => (int) $scenario['revision'],
+            'phases'     => $phases,
+            // Skenario versi lama: dikonversi jadi fase oleh browser saat dibuka
+            'waypoints'  => $phases ? [] : $this->waypointModel->getByScenario($id),
+            'start_time' => $scenario['start_time'],
+            'units'      => $this->unitModel->getAllWithType($map['id']),
         ]);
-        return redirect()->back()->with('success', 'Scenario berhasil diupdate!');
+    }
+
+    // API — simpan semua fase. Ditolak bila layar lain sudah menyimpan lebih dulu.
+    public function savePhases($id)
+    {
+        $scenario = $this->scenarioModel->find($id);
+        $map      = $scenario ? $this->mapModel->find($scenario['map_id']) : null;
+        if (!$map) {
+            return $this->fail(404, 'Skenario tidak ditemukan.');
+        }
+
+        $data = $this->request->getJSON(true);
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($name === '' || mb_strlen($name) > 150) {
+            return $this->fail(422, 'Nama skenario wajib diisi, maksimal 150 karakter.');
+        }
+
+        try {
+            $phases = (new PhaseDocument($map['map_type'] === 'google'))->clean($data['phases'] ?? null);
+        } catch (\InvalidArgumentException $e) {
+            return $this->fail(422, $e->getMessage());
+        }
+
+        $revision = (int) ($data['revision'] ?? -1);
+        $db       = \Config\Database::connect();
+        $db->table('scenarios')
+            ->where('id', $id)
+            ->where('revision', $revision)
+            ->update([
+                'name'       => $name,
+                'phases'     => json_encode($phases, JSON_UNESCAPED_UNICODE),
+                'revision'   => $revision + 1,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+        if ($db->affectedRows() !== 1) {
+            return $this->fail(409, 'Skenario ini baru saja diubah di layar lain.');
+        }
+        return $this->response->setJSON(['status' => 'ok', 'revision' => $revision + 1]);
     }
 
     // Hapus scenario
     public function delete($id)
     {
+        $this->waypointModel->where('scenario_id', $id)->delete();
         $this->scenarioModel->delete($id);
         return redirect()->to('/scenarios')->with('success', 'Scenario berhasil dihapus.');
     }
 
-    // ── API — Simpan waypoints ──
-    public function saveWaypoints($scenarioId)
+    private function fail(int $code, string $message)
     {
-        $data      = $this->request->getJSON();
-        $waypoints = $data->waypoints ?? [];
-
-        // Hapus waypoints lama untuk unit ini
-        $unitId = $data->unit_id ?? null;
-        if ($unitId) {
-            $this->waypointModel->where('scenario_id', $scenarioId)
-                                ->where('unit_id',     $unitId)
-                                ->delete();
-        }
-
-        // Simpan waypoints baru
-        foreach ($waypoints as $i => $wp) {
-            $this->waypointModel->insert([
-                'scenario_id'    => $scenarioId,
-                'unit_id'        => $unitId,
-                'sequence'       => $i + 1,
-                'pos_x'          => $wp->pos_x          ?? null,
-                'pos_y'          => $wp->pos_y          ?? null,
-                'lat'            => $wp->lat             ?? null,
-                'lng'            => $wp->lng             ?? null,
-                'scheduled_time' => $wp->scheduled_time ?? '08:00:00',
-                'label'          => $wp->label           ?? '',
-                'created_at'     => date('Y-m-d H:i:s'),
-            ]);
-        }
-
-        return $this->response->setJSON(['status' => 'ok']);
-    }
-
-    // ── API — Ambil data scenario untuk playback ──
-    public function getPlaybackData($id)
-    {
-        $scenario = $this->scenarioModel->getWithWaypoints($id);
-        if (!$scenario) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Not found']);
-        }
-
-        // Group waypoints by unit
-        $byUnit = [];
-        foreach ($scenario['waypoints'] as $wp) {
-            $uid = $wp['unit_id'];
-            if (!isset($byUnit[$uid])) {
-                $byUnit[$uid] = [
-                    'unit_id'   => $uid,
-                    'unit_name' => $wp['unit_name'],
-                    'type_name' => $wp['type_name'],
-                    'color'     => $wp['color'],
-                    'icon_path' => $wp['icon_path'],
-                    'waypoints' => [],
-                ];
-            }
-            $byUnit[$uid]['waypoints'][] = $wp;
-        }
-
-        return $this->response->setJSON([
-            'status'   => 'ok',
-            'scenario' => $scenario,
-            'units'    => array_values($byUnit),
-        ]);
-    }
-
-    // ── API — Import dari history ──
-    public function importFromHistory($scenarioId)
-    {
-        $data   = $this->request->getJSON();
-        $unitId = $data->unit_id ?? null;
-        $limit  = $data->limit   ?? 20;
-
-        if (!$unitId) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'unit_id required']);
-        }
-
-        $db      = \Config\Database::connect();
-        $history = $db->table('unit_history')
-                      ->where('unit_id', $unitId)
-                      ->orderBy('timestamp', 'ASC')
-                      ->limit($limit)
-                      ->get()->getResultArray();
-
-        if (empty($history)) {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Tidak ada history untuk unit ini.',
-            ]);
-        }
-
-        // Hapus waypoints lama
-        $this->waypointModel->where('scenario_id', $scenarioId)
-                            ->where('unit_id',     $unitId)
-                            ->delete();
-
-        // Konversi history ke waypoints
-        foreach ($history as $i => $h) {
-            $this->waypointModel->insert([
-                'scenario_id'    => $scenarioId,
-                'unit_id'        => $unitId,
-                'sequence'       => $i + 1,
-                'pos_x'          => $h['pos_x'],
-                'pos_y'          => $h['pos_y'],
-                'lat'            => $h['lat'],
-                'lng'            => $h['lng'],
-                'scheduled_time' => date('H:i:s', strtotime($h['timestamp'])),
-                'label'          => 'History #' . ($i + 1),
-                'created_at'     => date('Y-m-d H:i:s'),
-            ]);
-        }
-
-        return $this->response->setJSON([
-            'status'  => 'ok',
-            'message' => count($history) . ' waypoint diimport dari history!',
-            'count'   => count($history),
+        return $this->response->setStatusCode($code)->setJSON([
+            'status'  => 'error',
+            'message' => $message,
         ]);
     }
 
@@ -210,6 +223,7 @@ class ScenarioController extends BaseController
     {
         $map       = $this->mapModel->getActiveMap();
         $scenarios = $this->scenarioModel
+                        ->select('id, name, description, updated_at')
                         ->where('map_id', $map ? $map['id'] : 0)
                         ->orderBy('created_at', 'DESC')
                         ->findAll();

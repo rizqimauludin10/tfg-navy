@@ -11,7 +11,7 @@ class UnitModel extends Model
     protected $allowedFields = [
     'name', 'description', 'unit_type_id',
     'pos_x', 'pos_y', 'lat', 'lng',
-    'map_id', 'status', 'has_start_point',
+    'map_id', 'status', 'side', 'has_start_point',
     'created_by', 'created_at', 'updated_at'
     ];
     protected $useTimestamps = true;

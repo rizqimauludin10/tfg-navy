@@ -140,16 +140,16 @@
         <div class="panel-hdr">PILIH UNIT</div>
         <div style="flex:1;overflow-y:auto;">
             <?php foreach ($units as $unit): ?>
-            <div class="unit-btn" id="unitBtn_<?= $unit['id'] ?>" onclick="selectUnit(<?= $unit['id'] ?>, '<?= esc($unit['name']) ?>',
-                               '<?= $unit['color'] ?? '#00cfff' ?>',
-                               '<?= $unit['type_name'] ?>')">
+            <div class="unit-btn" id="unitBtn_<?= $unit['id'] ?>" onclick="selectUnit(<?= $unit['id'] ?>, <?= js_attr($unit['name']) ?>,
+                               <?= js_attr($unit['color'] ?? '#00cfff') ?>,
+                               <?= js_attr($unit['type_name'] ?? '') ?>)">
                 <div class="unit-dot" style="background:<?= $unit['color'] ?? '#00cfff' ?>"></div>
                 <div style="flex:1;min-width:0;">
                     <div style="font-size:12px;color:#c0d8f0;white-space:nowrap;
                       overflow:hidden;text-overflow:ellipsis;">
                         <?= esc($unit['name']) ?>
                     </div>
-                    <div style="font-size:10px;color:#2a4060;"><?= $unit['type_name'] ?></div>
+                    <div style="font-size:10px;color:#2a4060;"><?= esc($unit['type_name'] ?? '') ?></div>
                 </div>
                 <!-- Waypoint count badge -->
                 <?php
@@ -196,16 +196,16 @@
                 <div style="font-size:11px;color:#3a5070;margin-top:2px;" id="selectedUnitInfo">—</div>
             </div>
             <div style="display:flex;gap:8px;">
-                <button id="btnImportHistory" onclick="importFromHistory()" style="display:none;" class="btn-sm"
-                    style="background:#f59e0b18;border-color:#f59e0b44;color:#f59e0b;">
+                <button id="btnImportHistory" onclick="importFromHistory()" class="btn-sm"
+                    style="display:none;background:#f59e0b18;border-color:#f59e0b44;color:#f59e0b;">
                     <i class="fa fa-clock-rotate-left"></i> Import History
                 </button>
-                <button id="btnAddWp" onclick="addWaypoint()" style="display:none;" class="btn-sm"
-                    style="background:#00cfff18;border-color:#00cfff44;color:#00cfff;">
+                <button id="btnAddWp" onclick="addWaypoint()" class="btn-sm"
+                    style="display:none;background:#00cfff18;border-color:#00cfff44;color:#00cfff;">
                     <i class="fa fa-plus"></i> Tambah Titik
                 </button>
-                <button id="btnSaveWp" onclick="saveWaypoints()" style="display:none;" class="btn-sm"
-                    style="background:#22c55e18;border-color:#22c55e44;color:#22c55e;">
+                <button id="btnSaveWp" onclick="saveWaypoints()" class="btn-sm"
+                    style="display:none;background:#22c55e18;border-color:#22c55e44;color:#22c55e;">
                     <i class="fa fa-floppy-disk"></i> Simpan
                 </button>
             </div>
@@ -229,15 +229,21 @@ const SCENARIO_ID = <?= $scenario['id'] ?>;
 const MAP_TYPE = '<?= $map['map_type'] ?? 'custom' ?>';
 
 // Data waypoints dari server (digroup by unit)
-let serverWaypoints = <?= json_encode($scenario['waypoints']) ?>;
+let serverWaypoints = <?= js_value($scenario['waypoints']) ?>;
 
 let selectedUnitId = null;
 let selectedUnitName = null;
 let selectedColor = '#00cfff';
 let waypoints = []; // waypoints untuk unit yang dipilih
+let waypointsDirty = false; // ada perubahan yang belum disimpan
 
 function selectUnit(unitId, unitName, color, typeName) {
-    // Simpan waypoints sebelumnya kalau ada perubahan
+    // Jangan sampai waypoint yang belum disimpan hilang diam-diam
+    if (waypointsDirty && !confirm(`Waypoint ${selectedUnitName} belum disimpan. Pindah unit dan buang perubahannya?`)) {
+        return;
+    }
+    waypointsDirty = false;
+
     selectedUnitId = unitId;
     selectedUnitName = unitName;
     selectedColor = color;
@@ -298,7 +304,7 @@ function renderWaypoints() {
               <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">LATITUDE</div>
               <input class="wp-input" style="width:100%;"
                      type="number" step="any"
-                     value="${wp.lat || ''}"
+                     value="${wp.lat ?? ''}"
                      placeholder="-6.2088"
                      onchange="waypoints[${i}].lat = parseFloat(this.value)">
             </div>
@@ -306,7 +312,7 @@ function renderWaypoints() {
               <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">LONGITUDE</div>
               <input class="wp-input" style="width:100%;"
                      type="number" step="any"
-                     value="${wp.lng || ''}"
+                     value="${wp.lng ?? ''}"
                      placeholder="106.8456"
                      onchange="waypoints[${i}].lng = parseFloat(this.value)">
             </div>
@@ -314,18 +320,18 @@ function renderWaypoints() {
         ` : `
           <div style="display:flex;gap:6px;flex:1;">
             <div style="flex:1;">
-              <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">POS X (%)</div>
+              <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">POS X (0–1)</div>
               <input class="wp-input" style="width:100%;"
                      type="number" step="0.01" min="0" max="1"
-                     value="${wp.pos_x || ''}"
+                     value="${wp.pos_x ?? ''}"
                      placeholder="0.50"
                      onchange="waypoints[${i}].pos_x = parseFloat(this.value)">
             </div>
             <div style="flex:1;">
-              <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">POS Y (%)</div>
+              <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">POS Y (0–1)</div>
               <input class="wp-input" style="width:100%;"
                      type="number" step="0.01" min="0" max="1"
-                     value="${wp.pos_y || ''}"
+                     value="${wp.pos_y ?? ''}"
                      placeholder="0.50"
                      onchange="waypoints[${i}].pos_y = parseFloat(this.value)">
             </div>
@@ -347,7 +353,7 @@ function renderWaypoints() {
           <div style="font-size:10px;color:#2a4060;margin-bottom:3px;">LABEL</div>
           <input class="wp-input" style="width:100%;"
                  type="text"
-                 value="${wp.label || ''}"
+                 value="${escHtml(wp.label || '')}"
                  placeholder="cth: Titik A"
                  onchange="waypoints[${i}].label = this.value">
         </div>
@@ -369,7 +375,7 @@ function addWaypoint() {
     let nextTime = '08:00';
     if (lastWp && lastWp.scheduled_time) {
         const [h, m] = lastWp.scheduled_time.split(':').map(Number);
-        const total = h * 60 + m + 30;
+        const total = (h * 60 + m + 30) % 1440; // lewat 24:00 lanjut ke hari berikutnya
         nextTime = String(Math.floor(total / 60)).padStart(2, '0') + ':' +
             String(total % 60).padStart(2, '0');
     }
@@ -382,11 +388,20 @@ function addWaypoint() {
         scheduled_time: nextTime,
         label: '',
     });
+    waypointsDirty = true;
     renderWaypoints();
 }
 
+document.getElementById('waypointList').addEventListener('change', () => {
+    waypointsDirty = true;
+});
+window.addEventListener('beforeunload', (e) => {
+    if (waypointsDirty) e.preventDefault();
+});
+
 function removeWaypoint(index) {
     waypoints.splice(index, 1);
+    waypointsDirty = true;
     renderWaypoints();
 }
 
@@ -398,6 +413,8 @@ async function saveWaypoints() {
             waypoints: waypoints,
         });
         toastr.success(`Waypoints ${selectedUnitName} berhasil disimpan!`);
+
+        waypointsDirty = false;
 
         // Update server data
         serverWaypoints = serverWaypoints.filter(w => w.unit_id != selectedUnitId);
@@ -422,7 +439,7 @@ async function saveWaypoints() {
         }
 
     } catch (e) {
-        toastr.error('Gagal menyimpan waypoints.');
+        toastr.error(apiError(e, 'Gagal menyimpan waypoints.'));
     }
 }
 
@@ -457,10 +474,11 @@ async function importFromHistory() {
         cancelButtonColor: '#1e2d4a',
         confirmButtonText: '<i class="fa fa-clock-rotate-left"></i> Import',
         cancelButtonText: 'Batal',
+        preConfirm: () => document.getElementById('swalLimit').value,
     }).then(async (result) => {
         if (result.isConfirmed) {
             try {
-                const limit = document.getElementById('swalLimit').value;
+                const limit = result.value;
                 const res = await axios.post(
                     `/api/scenarios/${SCENARIO_ID}/import-history`, {
                         unit_id: selectedUnitId,
@@ -482,6 +500,7 @@ async function importFromHistory() {
                         scheduled_time: w.scheduled_time,
                         label: w.label || '',
                     }));
+                waypointsDirty = false;
                 renderWaypoints();
             } catch (e) {
                 toastr.error(e.response?.data?.message || 'Gagal import history.');

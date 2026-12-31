@@ -2,56 +2,54 @@
 
 namespace App\Filters;
 
+use App\Models\UserModel;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
 class AuthFilter implements FilterInterface
 {
-    /**
-     * Do whatever processing this filter needs to do.
-     * By default it should not return anything during
-     * normal execution. However, when an abnormal state
-     * is found, it should return an instance of
-     * CodeIgniter\HTTP\Response. If it does, script
-     * execution will end and that Response will be
-     * sent back to the client, allowing for error pages,
-     * redirects, etc.
-     *
-     * @param RequestInterface $request
-     * @param array|null       $arguments
-     *
-     * @return RequestInterface|ResponseInterface|string|void
-     */
     public function before(RequestInterface $request, $arguments = null)
     {
-        if (!session()->get('logged_in')) {
+        $session = session();
+        $isApi   = str_starts_with(uri_string(), 'api/');
+
+        // Cek ulang ke database: user yang dihapus atau diganti role-nya langsung terdampak
+        $user = $session->get('logged_in')
+            ? (new UserModel())->find($session->get('user_id'))
+            : null;
+
+        if (!$user) {
+            $session->remove(['logged_in', 'user_id', 'name', 'email', 'role']);
+
+            if ($isApi) {
+                return $this->jsonError(401, 'Sesi habis. Silakan login lagi.');
+            }
             return redirect()->to('/auth/login');
         }
 
-        // Cek role jika ada argument
-        if ($arguments) {
-            $role = session()->get('role');
-            if (!in_array($role, $arguments)) {
-                return redirect()->to('/dashboard')->with('error', 'Akses ditolak.');
+        if ($user['role'] !== $session->get('role') || $user['name'] !== $session->get('name')) {
+            $session->set(['role' => $user['role'], 'name' => $user['name']]);
+        }
+
+        if ($arguments && !in_array($user['role'], $arguments, true)) {
+            if ($isApi) {
+                return $this->jsonError(403, 'Akses ditolak.');
             }
+            return redirect()->to('/dashboard')->with('error', 'Akses ditolak.');
         }
     }
 
-    /**
-     * Allows After filters to inspect and modify the response
-     * object as needed. This method does not allow any way
-     * to stop execution of other after filters, short of
-     * throwing an Exception or Error.
-     *
-     * @param RequestInterface  $request
-     * @param ResponseInterface $response
-     * @param array|null        $arguments
-     *
-     * @return ResponseInterface|void
-     */
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
         //
+    }
+
+    private function jsonError(int $code, string $message): ResponseInterface
+    {
+        return service('response')->setStatusCode($code)->setJSON([
+            'status'  => 'error',
+            'message' => $message,
+        ]);
     }
 }

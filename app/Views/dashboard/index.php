@@ -16,13 +16,13 @@
 /* Popup unit */
 .unit-popup {
     position: absolute;
-    background: #0d1525ee;
-    border: 0.5px solid #00cfff44;
-    border-radius: 8px;
+    background: #22313D;
+    border: 1px solid #F2B23344;
+    border-radius: 3px;
     padding: 12px 14px;
-    width: 180px;
+    width: 230px;
     box-sizing: border-box;
-    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 24px #00000066;
     z-index: 50;
     display: none;
 }
@@ -35,15 +35,15 @@
 }
 
 .popup-name {
-    font-size: 12px;
+    font-size:14px;
     font-weight: 500;
-    color: #00cfff;
+    color: #F2B233;
 }
 
 .popup-close {
-    color: #3a5070;
+    color: #A9BBC7;
     cursor: pointer;
-    font-size: 16px;
+    font-size:16px;
     line-height: 1;
 }
 
@@ -54,18 +54,18 @@
 }
 
 .popup-key {
-    font-size: 10px;
-    color: #3a5070;
+    font-size:13px;
+    color: #A9BBC7;
 }
 
 .popup-val {
-    font-size: 10px;
-    color: #7090b0;
+    font-size:13px;
+    color: #A9BBC7;
 }
 
 .popup-divider {
     height: 0.5px;
-    background: #1e2d4a;
+    background: #3D5262;
     margin: 7px 0;
 }
 
@@ -78,12 +78,12 @@
 
 .popup-btn {
     flex: 1;
-    font-size: 10px;
+    font-size:13px;
     padding: 6px 0;
-    border-radius: 4px;
+    border-radius: 3px;
     cursor: pointer;
     text-align: center;
-    border: 0.5px solid;
+    border: 1px solid;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,46 +93,46 @@
 }
 
 .popup-btn-edit {
-    background: #00cfff15;
-    color: #00cfff;
-    border-color: #00cfff44;
+    background: #F2B23315;
+    color: #F2B233;
+    border-color: #F2B23344;
 }
 
 .popup-btn-edit:hover {
-    background: #00cfff25;
+    background: #F2B23325;
 }
 
 .popup-btn-del {
-    background: #ff445515;
-    color: #ff4455;
-    border-color: #ff445544;
+    background: #FF8A7815;
+    color: #FF8A78;
+    border-color: #FF8A7844;
 }
 
 .popup-btn-del:hover {
-    background: #ff445525;
+    background: #FF8A7825;
 }
 
 .popup-btn-start {
-    background: #22c55e15;
-    color: #22c55e;
-    border-color: #22c55e44;
+    background: #6FCB8B15;
+    color: #6FCB8B;
+    border-color: #6FCB8B44;
 }
 
 .popup-btn-start:hover {
-    background: #22c55e25;
+    background: #6FCB8B25;
 }
 
 .gmap-label {
-    background: rgba(10, 14, 26, 0.85);
-    border: 0.5px solid rgba(0, 207, 255, 0.3);
-    border-radius: 4px;
+    background: #22313D;
+    border: 1px solid #3D5262;
+    border-radius: 3px;
     padding: 2px 6px;
     margin-top: 42px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Barlow', sans-serif;
     font-weight: 500;
     pointer-events: none;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 1px 3px #10263B44;
 }
 </style>
 <?= $this->endSection() ?>
@@ -142,15 +142,15 @@
 
     <!-- Fullscreen & Map Name Badge -->
     <div class="fs-badge" id="fsBadge">FULLSCREEN MAP MODE</div>
-    <div class="map-badge" id="mapBadge" style="display:none; color:#00cfff;"></div>
+    <div class="map-badge" id="mapBadge" style="display:none; color:#F2B233;"></div>
 
     <!-- No map placeholder -->
     <div class="no-map" id="noMap" style="display:none;">
         <i class="fa fa-map"></i>
         <p>BELUM ADA PETA</p>
         <?php if (session()->get('role') === 'superadmin'): ?>
-        <a href="/map-settings" style="font-size:11px;color:#00cfff;border:0.5px solid #00cfff44;
-                padding:5px 14px;border-radius:5px;text-decoration:none;margin-top:4px;">
+        <a href="/map-settings" style="font-size:14px;color:#F2B233;border:1px solid #F2B23344;
+                padding:5px 14px;border-radius: 3px;text-decoration:none;margin-top:4px;">
             Setup Peta
         </a>
         <?php endif; ?>
@@ -175,11 +175,11 @@
             <span class="popup-val" id="popupType">—</span>
         </div>
         <div class="popup-row">
-            <span class="popup-key">Pos X</span>
+            <span class="popup-key" id="popupLabelX">Pos X</span>
             <span class="popup-val" id="popupX">—</span>
         </div>
         <div class="popup-row">
-            <span class="popup-key">Pos Y</span>
+            <span class="popup-key" id="popupLabelY">Pos Y</span>
             <span class="popup-val" id="popupY">—</span>
         </div>
 
@@ -187,10 +187,10 @@
 
         <!-- Deskripsi Unit -->
         <div id="popupDescWrap" style="margin-bottom:8px;display:none;">
-            <div style="font-size:10px;color:#3a5070;margin-bottom:4px;">DESKRIPSI</div>
-            <div id="popupDesc" style="font-size:11px;color:#7090b0;line-height:1.5;
-                background:#0a1220;border:0.5px solid #1e2d4a;
-                border-radius:5px;padding:7px 9px;
+            <div style="font-size:13px;color:#A9BBC7;margin-bottom:4px;">DESKRIPSI</div>
+            <div id="popupDesc" style="font-size:14px;color:#A9BBC7;line-height:1.5;
+                background:#18242E;border:1px solid #3D5262;
+                border-radius: 3px;padding:7px 9px;
                 max-height:80px;overflow-y:auto;
                 word-break:break-word;">
             </div>
@@ -204,22 +204,22 @@
             <span class="popup-val" id="popupTime">—</span>
         </div>
         <div style="margin-top:4px;margin-bottom:6px;">
-            <span style="font-size:10px;" id="popupStartLabel">—</span>
+            <span style="font-size:13px;" id="popupStartLabel">—</span>
         </div>
 
         <!-- Tombol Aksi (Khusus Admin & Superadmin) -->
         <?php if (in_array(session()->get('role'), ['admin','superadmin'])): ?>
         <div class="popup-actions">
             <div class="popup-btn popup-btn-edit" id="popupBtnEdit">
-                <i class="fa fa-pen" style="font-size:9px;"></i> Edit
+                <i class="fa fa-pen" style="font-size:13px;"></i> Edit
             </div>
             <div class="popup-btn popup-btn-del" id="popupBtnDel">
-                <i class="fa fa-trash" style="font-size:9px;"></i> Hapus
+                <i class="fa fa-trash" style="font-size:13px;"></i> Hapus
             </div>
         </div>
         <div style="margin-top:6px;">
             <div class="popup-btn popup-btn-start" id="popupBtnStart">
-                <i class="fa fa-flag" style="font-size:9px;"></i> Set Titik Awal
+                <i class="fa fa-flag" style="font-size:13px;"></i> Set Titik Awal
             </div>
         </div>
         <?php endif; ?>
@@ -231,115 +231,34 @@
         <div class="zoom-level" id="zoomLevel">100%</div>
         <div class="zoom-btn" id="zoomOut">−</div>
         <div class="zoom-btn" id="zoomReset">
-            <i class="fa fa-expand" style="font-size:10px;"></i>
+            <i class="fa fa-expand" style="font-size:13px;"></i>
         </div>
     </div>
 
     <!-- Toggle Trail Button -->
-    <div style="position:absolute;bottom:16px;left:56px;z-index:10;">
-        <div id="btnTrail" onclick="toggleTrail()" style="background:#0d1525cc;border:0.5px solid #00cfff44;border-radius:5px;
-            padding:5px 10px;font-size:10px;color:#00cfff;cursor:pointer;
+    <div id="trailControl" style="position:absolute;bottom:16px;left:56px;z-index:10;">
+        <div id="btnTrail" onclick="toggleTrail()" style="background:#22313DE6;border:1px solid #F2B23344;border-radius: 3px;
+            padding:5px 10px;font-size:13px;color:#F2B233;cursor:pointer;
             display:flex;align-items:center;gap:5px;white-space:nowrap;">
-            <i class="fa fa-route" style="font-size:10px;"></i> Trail
+            <i class="fa fa-route" style="font-size:13px;"></i> Trail
         </div>
     </div>
 
     <!-- Pan Hint (Khusus Custom Map) -->
     <div id="panHint" style="position:absolute;top:10px;right:16px;z-index:10;
-            background:#0d1525cc;border:0.5px solid #1e2d4a;
-            border-radius:6px;padding:4px 10px;font-size:10px;
-            color:#00cfff;display:flex;align-items:center;gap:5px;">
-        <i class="fa fa-hand" style="font-size:10px;"></i>
-        Alt + Drag untuk geser peta
+            background:#22313DE6;border:1px solid #3D5262;
+            border-radius: 3px;padding:4px 10px;font-size:13px;
+            color:#F2B233;display:flex;align-items:center;gap:5px;">
+        <i class="fa fa-hand" style="font-size:13px;"></i>
+        Tarik area kosong untuk geser peta, klik unit untuk info
     </div>
 
     <!-- Quick Link Pengaturan Peta (Khusus Superadmin) -->
     <?php if (session()->get('role') === 'superadmin'): ?>
     <div class="upload-hint" onclick="window.location='/map-settings'">
-        <i class="fa fa-cog" style="font-size:10px;"></i> Pengaturan Peta
+        <i class="fa fa-cog" style="font-size:13px;"></i> Pengaturan Peta
     </div>
     <?php endif; ?>
-
-    <!-- Playback Bar -->
-    <div id="playbackBar" style="display:none;position:absolute;bottom:0;left:0;right:0;
-            background:#0d1220ee;border-top:0.5px solid #1e2d4a;
-            padding:10px 16px;z-index:20;backdrop-filter:blur(6px);">
-
-        <!-- Top row — scenario info + controls -->
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-
-            <!-- Scenario name -->
-            <div style="flex:1;min-width:0;">
-                <div style="font-size:11px;color:#2a4060;letter-spacing:1px;">SCENARIO</div>
-                <div style="font-size:13px;color:#c0d8f0;font-weight:500;" id="pbScenarioName">—</div>
-            </div>
-
-            <!-- Jam skenario -->
-            <div style="text-align:center;">
-                <div style="font-size:10px;color:#2a4060;letter-spacing:1px;">JAM SIMULASI</div>
-                <div style="font-size:20px;color:#00cfff;font-family:monospace;font-weight:600;" id="pbClock">08:00:00
-                </div>
-            </div>
-
-            <!-- Controls -->
-            <div style="display:flex;align-items:center;gap:8px;">
-                <!-- Speed -->
-                <select id="pbSpeed" style="background:#0a1220;border:0.5px solid #1e2d4a;
-                     border-radius:5px;padding:5px 8px;font-size:11px;
-                     color:#7090b0;outline:none;cursor:pointer;">
-                    <option value="1">1x</option>
-                    <option value="2">2x</option>
-                    <option value="5">5x</option>
-                    <option value="10">10x</option>
-                </select>
-
-                <!-- Play -->
-                <button id="pbBtnPlay" onclick="playbackPlay()" style="width:34px;height:34px;border-radius:50%;
-                     background:#22c55e18;border:0.5px solid #22c55e55;
-                     color:#22c55e;cursor:pointer;font-size:14px;
-                     display:flex;align-items:center;justify-content:center;">
-                    <i class="fa fa-play"></i>
-                </button>
-
-                <!-- Pause -->
-                <button id="pbBtnPause" onclick="playbackPause()" style="width:34px;height:34px;border-radius:50%;
-                     background:#f59e0b18;border:0.5px solid #f59e0b55;
-                     color:#f59e0b;cursor:pointer;font-size:14px;
-                     display:flex;align-items:center;justify-content:center;
-                     display:none;">
-                    <i class="fa fa-pause"></i>
-                </button>
-
-                <!-- Stop -->
-                <button onclick="playbackStop()" style="width:34px;height:34px;border-radius:50%;
-                     background:#ff445518;border:0.5px solid #ff445544;
-                     color:#ff4455;cursor:pointer;font-size:14px;
-                     display:flex;align-items:center;justify-content:center;">
-                    <i class="fa fa-stop"></i>
-                </button>
-
-                <!-- Close -->
-                <button onclick="closePlayback()" style="width:34px;height:34px;border-radius:6px;
-                     background:#0e1a2a;border:0.5px solid #1e2d4a;
-                     color:#3a5070;cursor:pointer;font-size:12px;
-                     display:flex;align-items:center;justify-content:center;">
-                    <i class="fa fa-xmark"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Progress bar -->
-        <div style="position:relative;height:3px;background:#1e2d4a;border-radius:2px;">
-            <div id="pbProgress" style="height:100%;background:#00cfff;border-radius:2px;
-                width:0%;transition:width 0.5s linear;"></div>
-        </div>
-
-        <!-- Waypoint labels -->
-        <div id="pbWaypointLabels" style="display:flex;justify-content:space-between;
-              margin-top:4px;font-size:9px;color:#2a4060;">
-        </div>
-
-    </div>
 
 </div>
 
@@ -350,9 +269,9 @@
 // ════════════════════════════════════════════════════════════════
 // KONFIGURASI & VARIABEL GLOBAL
 // ════════════════════════════════════════════════════════════════
-const ROLE = '<?= session()->get('role') ?>';
+const ROLE = <?= js_value(session()->get('role')) ?>;
 const USER_ID = <?= session()->get('user_id') ?>;
-const UNAME = '<?= session()->get('name') ?>';
+const UNAME = <?= js_value(session()->get('name')) ?>;
 const CAN_EDIT = ['admin', 'superadmin'].includes(ROLE);
 
 const wrap = document.getElementById('canvasWrap');
@@ -370,14 +289,41 @@ let zoomLevel = 1;
 let unitObjs = {};
 let trailLines = {};
 let activePopupId = null;
-let dragStartX = null;
-let dragStartY = null;
+let unitLoadId = 0; // penanda muat unit terbaru, mencegah icon dobel
 let trailVisible = true;
 
 // Google Maps
 let gmap = null;
 let gmapMarkers = {};
 let gmapOverlay = null;
+
+// Warna & bentuk per pihak, sama dengan halaman Susun dan Paparan
+const SIDES = {
+    kawan: {
+        name: 'Kawan',
+        color: '#1459A8',
+        w: 60,
+        h: 44,
+        angle: 0
+    },
+    lawan: {
+        name: 'Lawan',
+        color: '#B92B1A',
+        w: 46,
+        h: 46,
+        angle: 45
+    },
+    netral: {
+        name: 'Netral',
+        color: '#2F6B3C',
+        w: 48,
+        h: 48,
+        angle: 0
+    },
+};
+const sideOf = (unit) => SIDES[unit.side] || SIDES.kawan;
+const sideOptions = (selected = 'kawan') => Object.keys(SIDES).map((k) =>
+    `<option value="${k}" ${k === selected ? 'selected' : ''}>${SIDES[k].name}</option>`).join('');
 
 // Konstanta
 const MIN_ZOOM = 0.3;
@@ -414,6 +360,7 @@ async function loadMap() {
         }
 
     } catch (e) {
+        toastr.error(e.message || 'Gagal memuat peta.');
         console.error('Gagal load peta:', e);
     }
 }
@@ -439,7 +386,6 @@ async function initCustomMap(map) {
     });
 
     await loadUnitsCustom();
-    await new Promise((resolve) => setTimeout(resolve, 300));
     await loadTrailsCustom();
 }
 
@@ -453,6 +399,7 @@ function initCanvas() {
         height: h,
         selection: false,
         preserveObjectStacking: true,
+        enablePointerEvents: true, // mouse dan layar sentuh lewat jalur yang sama
     });
 
     let isPanning = false;
@@ -461,7 +408,9 @@ function initCanvas() {
 
     canvas.on('mouse:down', (opt) => {
         const e = opt.e;
-        if (e.altKey || e.button === 1) {
+        // Tarik area kosong untuk menggeser peta
+        if (!opt.target || e.altKey || e.button === 1) {
+            closePopup();
             isPanning = true;
             lastPanX = e.clientX;
             lastPanY = e.clientY;
@@ -470,7 +419,6 @@ function initCanvas() {
             e.preventDefault();
             return;
         }
-        if (!opt.target) closePopup();
     });
 
     canvas.on('mouse:move', (opt) => {
@@ -509,7 +457,9 @@ function initCanvas() {
     canvas.on('mouse:wheel', (opt) => {
         opt.e.preventDefault();
         opt.e.stopPropagation();
-        opt.e.deltaY > 0 ? doZoomOut() : doZoomIn();
+        zoomLevel = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoomLevel * Math.exp(-opt.e.deltaY * 0.0015)));
+        canvas.zoomToPoint(new fabric.Point(opt.e.offsetX, opt.e.offsetY), zoomLevel);
+        updateZoomLabel();
     });
 }
 
@@ -530,6 +480,7 @@ function loadBgImage(path, callback) {
             hasControls: false,
         });
 
+        if (bgImage) canvas.remove(bgImage); // buang gambar lama saat ukuran berubah
         bgImage = img;
         canvas.add(img);
         canvas.sendToBack(img);
@@ -577,11 +528,13 @@ async function loadUnitsCustom() {
     try {
         const res = await axios.get('/api/units');
         const units = res.data.units;
+        const loadId = ++unitLoadId;
         if (canvas) {
             Object.values(unitObjs).forEach((o) => canvas.remove(o));
         }
         unitObjs = {};
-        units.forEach((u) => addUnitToCanvas(u));
+        await Promise.all(units.map((u) => addUnitToCanvas(u, loadId)));
+        if (loadId !== unitLoadId) return;
         updateStats(units);
         updateSidebarList(units);
         updateFilterChips(units);
@@ -591,31 +544,39 @@ async function loadUnitsCustom() {
     }
 }
 
-function addUnitToCanvas(unit) {
+function addUnitToCanvas(unit, loadId = unitLoadId) {
     const pos = percentToCanvas(parseFloat(unit.pos_x), parseFloat(unit.pos_y));
     const size = 52;
-    const color = unit.color || '#00cfff';
+    const color = sideOf(unit).color;
 
-    fabric.Image.fromURL(
+    return new Promise((resolve) => fabric.Image.fromURL(
         unit.icon_path ? '/' + unit.icon_path : '',
         (img) => {
-            const circle = new fabric.Circle({
-                radius: size / 2,
-                fill: color + '18',
+            // Unit sudah dimuat ulang selagi icon ini diunduh
+            if (loadId !== unitLoadId) return resolve();
+
+            const side = sideOf(unit);
+            const circle = new fabric.Rect({
+                width: side.w,
+                height: side.h,
+                angle: side.angle,
+                fill: '#ffffff',
                 stroke: color,
-                strokeWidth: 1.5,
+                strokeWidth: 4,
+                strokeLineJoin: 'round',
                 originX: 'center',
                 originY: 'center',
             });
 
             const label = new fabric.Text(unit.name, {
-                fontSize: 12,
-                fill: color,
+                fontSize: 14,
+                fontWeight: 600,
+                fill: '#FFFFFF',
                 originX: 'center',
                 originY: 'top',
-                top: size / 2 + 5,
-                fontFamily: 'Inter, sans-serif',
-                backgroundColor: 'rgba(10,14,26,0.7)',
+                top: size / 2 + 8,
+                fontFamily: 'Barlow, sans-serif',
+                backgroundColor: '#14202A',
                 padding: 2,
             });
 
@@ -631,12 +592,12 @@ function addUnitToCanvas(unit) {
             } else {
                 const abbr = new fabric.Text(
                     unit.type_name ? unit.type_name.substring(0, 3) : '?', {
-                        fontSize: 11,
-                        fill: '#00cfff',
+                        fontSize: 14,
+                        fill: color,
                         fontWeight: 'bold',
                         originX: 'center',
                         originY: 'center',
-                        fontFamily: 'Inter, sans-serif',
+                        fontFamily: 'Barlow, sans-serif',
                     }
                 );
                 items = [circle, abbr, label];
@@ -652,11 +613,13 @@ function addUnitToCanvas(unit) {
                 hasBorders: false,
                 lockRotation: true,
                 data: {
+                    id: unit.id,
                     unit_id: unit.id,
                     name: unit.name,
                     description: unit.description || '',
                     type_name: unit.type_name,
                     color: color,
+                    side: unit.side,
                     pos_x: unit.pos_x,
                     pos_y: unit.pos_y,
                     updated_at: unit.updated_at,
@@ -664,17 +627,27 @@ function addUnitToCanvas(unit) {
                 },
             });
 
+            // Klik (tanpa menggeser) membuka info unit
+            let downAt = null;
             group.on('mousedown', (opt) => {
-                dragStartX = group.left;
-                dragStartY = group.top;
-                if (opt.e.detail === 2) {
-                    opt.e.stopPropagation();
-                    showPopup(group.data, opt.e);
-                }
+                downAt = [opt.e.clientX, opt.e.clientY];
+            });
+            group.on('mouseup', (opt) => {
+                if (!downAt) return;
+                const moved = Math.hypot(opt.e.clientX - downAt[0], opt.e.clientY - downAt[1]);
+                downAt = null;
+                if (moved < 5) showPopup(group.data, opt.e);
+                else closePopup();
             });
 
             // Realtime moving
+            let lastEmit = 0;
             group.on('moving', () => {
+                // Maksimal 20 kiriman per detik supaya jaringan tidak penuh
+                const now = Date.now();
+                if (now - lastEmit < 50) return;
+                lastEmit = now;
+
                 const {
                     px,
                     py
@@ -698,81 +671,90 @@ function addUnitToCanvas(unit) {
                 }
             });
 
-            // Drag selesai (final)
-            group.on('modified', () => {
+            // Drag selesai (final): simpan dulu, baru diumumkan ke layar lain
+            group.on('modified', async () => {
                 const {
                     px: newPx,
                     py: newPy
                 } = canvasToPercent(group.left, group.top);
-
-                let prevPx = parseFloat(group.data.pos_x);
-                let prevPy = parseFloat(group.data.pos_y);
-
-                if (dragStartX !== null && dragStartY !== null) {
-                    const converted = canvasToPercent(dragStartX, dragStartY);
-                    prevPx = converted.px;
-                    prevPy = converted.py;
-                }
-
-                const dist = Math.abs(newPx - prevPx) + Math.abs(newPy - prevPy);
+                const prevPx = parseFloat(group.data.pos_x);
+                const prevPy = parseFloat(group.data.pos_y);
                 const hasStart = parseInt(group.data.has_start_point, 10) === 1;
 
-                if (dist > 0.001 && hasStart) {
-                    addTrailPoint(unit.id, prevPx, prevPy, newPx, newPy, color);
-                }
-
-                group.data.pos_x = newPx;
-                group.data.pos_y = newPy;
-                group.data.updated_at = new Date().toISOString();
-                dragStartX = null;
-                dragStartY = null;
-
-                savePosition(unit.id, newPx, newPy);
-                addHistoryEntry(unit.name, unit.type_name, newPx, newPy, null, 'custom');
-
-                if (socket && socket.connected) {
+                const announce = (x, y, isFinal) => {
+                    if (!socket || !socket.connected) return;
                     socket.emit('unit_moved', {
                         unit_id: unit.id,
-                        name: unit.name,
+                        name: group.data.name,
                         type_name: unit.type_name,
                         color: color,
-                        pos_x: newPx,
-                        pos_y: newPy,
+                        pos_x: x,
+                        pos_y: y,
                         prev_x: prevPx,
                         prev_y: prevPy,
-                        moved_by: UNAME,
-                        timestamp: new Date().toISOString(),
-                        is_final: true,
+                        is_final: isFinal,
                         has_start_point: hasStart ? 1 : 0,
                         map_mode: 'custom',
                     });
+                };
+
+                group.data.pos_x = newPx;
+                group.data.pos_y = newPy;
+
+                const failed = await savePosition(unit.id, {
+                    pos_x: newPx,
+                    pos_y: newPy
+                });
+                if (failed) {
+                    // Gagal tersimpan: kembalikan di semua layar supaya tetap sama
+                    group.data.pos_x = prevPx;
+                    group.data.pos_y = prevPy;
+                    const back = percentToCanvas(prevPx, prevPy);
+                    group.set({
+                        left: back.x,
+                        top: back.y
+                    });
+                    group.setCoords();
+                    canvas.requestRenderAll();
+                    announce(prevPx, prevPy, false);
+                    toastr.error(`${group.data.name} dikembalikan: ${failed}`);
+                    return;
                 }
+
+                group.data.updated_at = new Date().toISOString();
+                const dist = Math.abs(newPx - prevPx) + Math.abs(newPy - prevPy);
+                if (dist > 0.001 && hasStart) {
+                    addTrailPoint(unit.id, prevPx, prevPy, newPx, newPy, color);
+                }
+                addHistoryEntry(group.data.name, unit.type_name, newPx, newPy, null, 'custom');
+                announce(newPx, newPy, true);
             });
 
             canvas.add(group);
             unitObjs[unit.id] = group;
             canvas.renderAll();
+            resolve();
         }, {
             crossOrigin: 'anonymous'
         }
-    );
+    ));
 }
 
-async function savePosition(unitId, px, py) {
+// Simpan posisi (custom & Google). Hasil: null bila berhasil, pesan bila gagal.
+async function savePosition(unitId, position) {
     try {
-        await axios.post('/api/units/update-pos/' + unitId, {
-            pos_x: px,
-            pos_y: py
-        });
+        await axios.post('/api/units/update-pos/' + unitId, position);
+        return null;
     } catch (e) {
-        console.error('Gagal simpan posisi custom:', e);
+        console.error('Gagal simpan posisi:', e);
+        return apiError(e, 'posisi gagal disimpan.');
     }
 }
 
 // ── Trail Logic (Custom Map) ──
 async function loadTrailsCustom() {
     try {
-        const res = await axios.get('/api/history?limit=200');
+        const res = await axios.get('/api/units/trails');
         const history = res.data.history || [];
 
         const grouped = {};
@@ -784,9 +766,9 @@ async function loadTrailsCustom() {
         clearAllTrails();
 
         Object.keys(grouped).forEach((unitId) => {
-            const points = grouped[unitId].slice(0, MAX_TRAIL).reverse();
-            const color = grouped[unitId][0].color || '#00cfff';
+            const points = grouped[unitId].slice(0, MAX_TRAIL + 1).reverse();
             const unitObj = unitObjs[unitId];
+            const color = unitObj ? unitObj.data.color : '#F2B233';
 
             if (unitObj && parseInt(unitObj.data.has_start_point, 10) === 1) {
                 drawTrail(unitId, points, color);
@@ -799,7 +781,7 @@ async function loadTrailsCustom() {
     }
 }
 
-function drawTrail(unitId, points, color = '#00cfff') {
+function drawTrail(unitId, points, color = '#F2B233') {
     if (points.length < 2) return;
     const key = String(unitId);
     clearTrail(key);
@@ -820,8 +802,9 @@ function drawTrail(unitId, points, color = '#00cfff') {
 
         const line = new fabric.Line([from.x, from.y, to.x, to.y], {
             stroke: color,
-            strokeWidth: 1.5,
+            strokeWidth: 2.5,
             strokeDashArray: [10, 5],
+        shadow: 'rgba(255,255,255,0.9) 0 0 3px',
             opacity: opacity,
             selectable: false,
             evented: false,
@@ -835,7 +818,7 @@ function drawTrail(unitId, points, color = '#00cfff') {
     }
 }
 
-function addTrailPoint(unitId, fromX, fromY, toX, toY, color = '#00cfff') {
+function addTrailPoint(unitId, fromX, fromY, toX, toY, color = '#F2B233') {
     const key = String(unitId);
     if (!trailLines[key]) trailLines[key] = [];
 
@@ -844,8 +827,9 @@ function addTrailPoint(unitId, fromX, fromY, toX, toY, color = '#00cfff') {
 
     const line = new fabric.Line([from.x, from.y, to.x, to.y], {
         stroke: color,
-        strokeWidth: 1.5,
+        strokeWidth: 2.5,
         strokeDashArray: [10, 5],
+        shadow: 'rgba(255,255,255,0.9) 0 0 3px',
         opacity: 0.5,
         selectable: false,
         evented: false,
@@ -906,13 +890,12 @@ async function initGoogleMap(map) {
         zoom: parseInt(map.gmap_zoom || 12),
         mapTypeId: 'roadmap',
         disableDefaultUI: false,
-        styles: gmapDarkStyle(),
+        styles: [],
     });
 
     initGmapOverlay();
 
     await loadUnitsGoogleMap();
-    await new Promise((resolve) => setTimeout(resolve, 300));
     await loadTrailsGoogleMap();
 }
 
@@ -925,95 +908,19 @@ function initGmapOverlay() {
 }
 
 function loadGoogleMapsScript(apiKey) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         if (window.google && window.google.maps) {
             resolve();
             return;
         }
         window.initGoogleMapsCallback = resolve;
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&callback=initGoogleMapsCallback`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&callback=initGoogleMapsCallback`;
         script.async = true;
         script.defer = true;
+        script.onerror = () => reject(new Error('Google Maps tidak bisa dimuat. Periksa koneksi internet.'));
         document.head.appendChild(script);
     });
-}
-
-function gmapDarkStyle() {
-    return [{
-            elementType: 'geometry',
-            stylers: [{
-                color: '#0a0e1a'
-            }]
-        },
-        {
-            elementType: 'labels.text.fill',
-            stylers: [{
-                color: '#3a5070'
-            }]
-        },
-        {
-            elementType: 'labels.text.stroke',
-            stylers: [{
-                color: '#0a0e1a'
-            }]
-        },
-        {
-            featureType: 'road',
-            elementType: 'geometry',
-            stylers: [{
-                color: '#0d1220'
-            }]
-        },
-        {
-            featureType: 'road',
-            elementType: 'geometry.stroke',
-            stylers: [{
-                color: '#1e2d4a'
-            }]
-        },
-        {
-            featureType: 'road',
-            elementType: 'labels.text.fill',
-            stylers: [{
-                color: '#3a5070'
-            }]
-        },
-        {
-            featureType: 'water',
-            elementType: 'geometry',
-            stylers: [{
-                color: '#060c18'
-            }]
-        },
-        {
-            featureType: 'water',
-            elementType: 'labels.text.fill',
-            stylers: [{
-                color: '#1a3050'
-            }]
-        },
-        {
-            featureType: 'transit',
-            stylers: [{
-                visibility: 'off'
-            }]
-        },
-        {
-            featureType: 'administrative',
-            elementType: 'geometry.stroke',
-            stylers: [{
-                color: '#1e2d4a'
-            }]
-        },
-        {
-            featureType: 'landscape',
-            elementType: 'geometry',
-            stylers: [{
-                color: '#0a0e1a'
-            }]
-        },
-    ];
 }
 
 async function loadUnitsGoogleMap() {
@@ -1043,7 +950,7 @@ async function loadUnitsGoogleMap() {
 // ── Load Jejak Pergerakan Google Maps dari Database (Saat Refresh) ──
 async function loadTrailsGoogleMap() {
     try {
-        const res = await axios.get('/api/history?limit=300');
+        const res = await axios.get('/api/units/trails');
         const history = (res.data && res.data.history) ? res.data.history : [];
 
         const grouped = {};
@@ -1118,14 +1025,20 @@ function createGmapMarkerIcon(unit, color, onReady) {
     const ctx = canvasEl.getContext('2d');
 
     function renderBackground() {
+        const side = sideOf(unit);
+        const w = side.w * 0.62;
+        const h = side.h * 0.62;
         ctx.clearRect(0, 0, size, size);
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, (size / 2) - 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = color + '22';
-        ctx.fill();
-        ctx.lineWidth = 1.8;
+        ctx.save();
+        ctx.translate(size / 2, size / 2);
+        ctx.rotate(side.angle * Math.PI / 180);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
         ctx.strokeStyle = color;
-        ctx.stroke();
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+        ctx.restore();
     }
 
     renderBackground();
@@ -1135,7 +1048,7 @@ function createGmapMarkerIcon(unit, color, onReady) {
         img.crossOrigin = 'anonymous';
         img.onload = () => {
             renderBackground();
-            const iconSize = size * 0.60;
+            const iconSize = size * 0.5;
             const offset = (size - iconSize) / 2;
             ctx.drawImage(img, offset, offset, iconSize, iconSize);
             onReady({
@@ -1179,7 +1092,7 @@ function addUnitToGoogleMap(unit) {
         unit.lng = mapData.gmap_lng || 0;
     }
 
-    const color = unit.color || '#00cfff';
+    const color = sideOf(unit).color;
     const latLng = new google.maps.LatLng(parseFloat(unit.lat), parseFloat(unit.lng));
     const hasStart = parseInt(unit.has_start_point, 10) === 1;
 
@@ -1189,7 +1102,7 @@ function addUnitToGoogleMap(unit) {
           <svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46">
             <circle cx="23" cy="23" r="20.5" fill="${color}22" stroke="${color}" stroke-width="1.8"/>
             <text x="23" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="${color}" font-family="Arial">
-              ${unit.type_name ? unit.type_name.substring(0, 3) : '?'}
+              ${escHtml(unit.type_name ? unit.type_name.substring(0, 3) : '?')}
             </text>
           </svg>`)}`,
         scaledSize: new google.maps.Size(46, 46),
@@ -1204,8 +1117,8 @@ function addUnitToGoogleMap(unit) {
         draggable: true,
         label: {
             text: unit.name,
-            color: color,
-            fontSize: '11px',
+            color: '#EDF2F5',
+            fontSize: '14px',
             className: 'gmap-label',
         },
     });
@@ -1235,14 +1148,25 @@ function addUnitToGoogleMap(unit) {
         map: null,
     });
 
-    marker.addListener('dblclick', (e) => {
+    marker.addListener('click', (e) => {
         showPopup(unit, e);
     });
 
     // Saat selesai digeser
-    marker.addListener('dragend', (e) => {
+    marker.addListener('dragend', async (e) => {
         const newLat = e.latLng.lat();
         const newLng = e.latLng.lng();
+
+        const failed = await savePosition(unit.id, {
+            lat: newLat,
+            lng: newLng
+        });
+        if (failed) {
+            marker.setPosition(new google.maps.LatLng(parseFloat(unit.lat), parseFloat(unit.lng)));
+            toastr.error(`${unit.name} dikembalikan: ${failed}`);
+            return;
+        }
+        unit.updated_at = new Date().toISOString();
         const currentStart = parseInt(unit.has_start_point, 10) === 1;
 
         if (currentStart) {
@@ -1254,8 +1178,6 @@ function addUnitToGoogleMap(unit) {
             if (path.getLength() > MAX_TRAIL) path.removeAt(0);
             if (trailVisible && path.getLength() >= 2) trail.setMap(gmap);
         }
-
-        savePositionGmap(unit.id, newLat, newLng);
 
         if (socket && socket.connected) {
             socket.emit('unit_moved', {
@@ -1289,17 +1211,6 @@ function addUnitToGoogleMap(unit) {
     };
 }
 
-async function savePositionGmap(unitId, lat, lng) {
-    try {
-        await axios.post('/api/units/update-pos/' + unitId, {
-            lat,
-            lng
-        });
-    } catch (e) {
-        console.error('Gagal simpan posisi gmap:', e);
-    }
-}
-
 // ════════════════════════════════════════════════════════════════
 // UNIFIED POPUP & ACTION HANDLERS (CUSTOM & GOOGLE MAPS)
 // ════════════════════════════════════════════════════════════════
@@ -1315,8 +1226,8 @@ function showPopup(data, e) {
     document.getElementById('popupName').textContent = data.name;
     document.getElementById('popupType').textContent = data.type_name || '—';
 
-    const labelX = document.querySelector('#unitPopup .popup-key:nth-child(3)');
-    const labelY = document.querySelector('#unitPopup .popup-key:nth-child(5)');
+    const labelX = document.getElementById('popupLabelX');
+    const labelY = document.getElementById('popupLabelY');
 
     if (currentMode === 'google') {
         if (labelX) labelX.textContent = 'Lat';
@@ -1346,12 +1257,12 @@ function showPopup(data, e) {
     const startLabel = document.getElementById('popupStartLabel');
     if (startLabel) {
         startLabel.textContent = hasStart ? '✓ Titik awal sudah di-set' : 'Belum ada titik awal';
-        startLabel.style.color = hasStart ? '#22c55e' : '#ff4455';
+        startLabel.style.color = hasStart ? '#6FCB8B' : '#FF8A78';
     }
 
     // Posisi Popup tepat di samping / atas unit
     const wrapRect = wrap.getBoundingClientRect();
-    const popupW = 180;
+    const popupW = 230;
     const popupH = 240;
 
     let px = null;
@@ -1404,7 +1315,7 @@ function showPopup(data, e) {
 
     if (CAN_EDIT) {
         if (btnEdit) {
-            btnEdit.onclick = () => handleEditUnit(unitId, data.name, data.description);
+            btnEdit.onclick = () => handleEditUnit(unitId, data.name, data.description, data.side);
         }
         if (btnDel) {
             btnDel.onclick = () => handleDeleteUnit(unitId, data.name);
@@ -1426,14 +1337,14 @@ function handleSetStartPoint(id, name) {
     closePopup();
     Swal.fire({
         title: 'Set Titik Awal?',
-        html: `Posisi <strong style="color:#00cfff">${name}</strong> saat ini akan dijadikan titik awal.<br>
-           <span style="color:#ff6070;font-size:11px;">⚠ Histori trail sebelumnya akan direset.</span>`,
+        html: `Posisi <strong style="color:#F2B233">${escHtml(name)}</strong> saat ini akan dijadikan titik awal.<br>
+           <span style="color:#FF8A78;font-size:14px;">⚠ Histori trail sebelumnya akan direset.</span>`,
         icon: 'question',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         showCancelButton: true,
-        confirmButtonColor: '#22c55e',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#6FCB8B',
+        cancelButtonColor: '#A9BBC7',
         confirmButtonText: '<i class="fa fa-flag"></i> Set Titik Awal',
         cancelButtonText: 'Batal',
     }).then(async (result) => {
@@ -1469,35 +1380,47 @@ function handleSetStartPoint(id, name) {
                 }
             } catch (e) {
                 console.error('Gagal set titik awal:', e);
-                toastr.error('Gagal set titik awal.');
+                toastr.error(apiError(e, 'Gagal set titik awal.'));
             }
         }
     });
 }
 
 // ── Handler Edit Unit ──
-function handleEditUnit(id, currentName, currentDesc = '') {
+function setMarkerName(marker, name) {
+    marker.setTitle(name);
+    marker.setLabel({
+        ...marker.getLabel(),
+        text: name
+    });
+}
+
+function handleEditUnit(id, currentName, currentDesc = '', currentSide = 'kawan') {
     closePopup();
     Swal.fire({
         title: 'Edit Unit',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         html: `
       <div style="text-align:left;margin-bottom:12px;">
-        <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">NAMA UNIT *</label>
-        <input id="swalEditName" type="text" value="${currentName}"
-               style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;">
+        <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">NAMA UNIT *</label>
+        <input id="swalEditName" type="text" value="${escHtml(currentName)}"
+               style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;">
+      </div>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label for="swalEditSide" style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">PIHAK</label>
+        <select id="swalEditSide" style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;">${sideOptions(currentSide)}</select>
       </div>
       <div style="text-align:left;">
-        <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">DESKRIPSI (opsional)</label>
+        <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">DESKRIPSI (opsional)</label>
         <textarea id="swalEditDesc"
-                  style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;resize:vertical;min-height:80px;font-family:inherit;">${(currentDesc || '').trim()}</textarea>
+                  style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;resize:vertical;min-height:80px;font-family:inherit;">${escHtml((currentDesc || '').trim())}</textarea>
       </div>`,
         showCancelButton: true,
         confirmButtonText: 'Simpan',
         cancelButtonText: 'Batal',
-        confirmButtonColor: '#00cfff',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#F2B233',
+        cancelButtonColor: '#A9BBC7',
         preConfirm: () => {
             const name = document.getElementById('swalEditName').value.trim();
             const desc = document.getElementById('swalEditDesc').value.trim();
@@ -1507,6 +1430,7 @@ function handleEditUnit(id, currentName, currentDesc = '') {
             }
             return {
                 name,
+                side: document.getElementById('swalEditSide').value,
                 description: desc
             };
         },
@@ -1518,7 +1442,7 @@ function handleEditUnit(id, currentName, currentDesc = '') {
                 if (currentMode === 'google') {
                     const obj = gmapMarkers[id];
                     if (obj) {
-                        obj.marker.setTitle(result.value.name);
+                        setMarkerName(obj.marker, result.value.name);
                         obj.unit.name = result.value.name;
                         obj.unit.description = result.value.description;
                     }
@@ -1542,16 +1466,18 @@ function handleEditUnit(id, currentName, currentDesc = '') {
                 }
 
                 toastr.success('Unit berhasil diupdate!');
+                if (result.value.side !== currentSide) reloadUnits(); // bentuk & warna berubah
 
                 if (socket && socket.connected) {
                     socket.emit('unit_edited', {
                         unit_id: id,
                         name: result.value.name,
                         description: result.value.description,
+                        side: result.value.side,
                     });
                 }
             } catch (e) {
-                toastr.error('Gagal update unit.');
+                toastr.error(apiError(e, 'Gagal update unit.'));
             }
         }
     });
@@ -1562,13 +1488,13 @@ function handleDeleteUnit(id, name) {
     closePopup();
     Swal.fire({
         title: 'Hapus Unit?',
-        html: `Unit <strong style="color:#00cfff">${name}</strong> akan dihapus.`,
+        html: `Unit <strong style="color:#F2B233">${escHtml(name)}</strong> akan dihapus.`,
         icon: 'warning',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         showCancelButton: true,
-        confirmButtonColor: '#ff4455',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#FF8A78',
+        cancelButtonColor: '#A9BBC7',
         confirmButtonText: 'Ya, Hapus!',
         cancelButtonText: 'Batal',
     }).then(async (result) => {
@@ -1609,7 +1535,7 @@ function handleDeleteUnit(id, name) {
                     });
                 }
             } catch (e) {
-                toastr.error('Gagal hapus unit.');
+                toastr.error(apiError(e, 'Gagal hapus unit.'));
             }
         }
     });
@@ -1618,6 +1544,11 @@ function handleDeleteUnit(id, name) {
 // ════════════════════════════════════════════════════════════════
 // FUNGSI UI & SIDEBAR BERSAMA
 // ════════════════════════════════════════════════════════════════
+async function reloadUnits() {
+    await loadUnits();
+    currentMode === 'google' ? await loadTrailsGoogleMap() : await loadTrailsCustom();
+}
+
 async function loadUnits() {
     if (currentMode === 'google') {
         await loadUnitsGoogleMap();
@@ -1635,58 +1566,62 @@ async function openAddUnitModal() {
             title: 'Belum Ada Jenis Unsur',
             text: 'Tambahkan jenis unsur di menu Unit Types terlebih dahulu.',
             icon: 'info',
-            background: '#0d1220',
-            color: '#c0d8f0',
-            confirmButtonColor: '#00cfff',
+            background: '#22313D',
+            color: '#EDF2F5',
+            confirmButtonColor: '#F2B233',
         });
         return;
     }
 
-    const options = types.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+    const options = types.map((t) => `<option value="${t.id}">${escHtml(t.name)}</option>`).join('');
 
     const gmapFields = currentMode === 'google' ? `
     <div style="text-align:left;margin-bottom:12px;">
-      <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">
-        KOORDINAT <span style="color:#1e2d4a;">(kosongkan untuk pakai center peta)</span>
+      <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">
+        KOORDINAT <span style="color:#A9BBC7;">(kosongkan untuk pakai center peta)</span>
       </label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <input id="swalLat" type="number" step="any" placeholder="Latitude"
-               style="background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;">
+               style="background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;">
         <input id="swalLng" type="number" step="any" placeholder="Longitude"
-               style="background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;">
+               style="background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;">
       </div>
     </div>` : '';
 
     Swal.fire({
         title: 'Tambah Unit Baru',
-        background: '#0d1220',
-        color: '#c0d8f0',
+        background: '#22313D',
+        color: '#EDF2F5',
         html: `
       <div style="text-align:left;margin-bottom:12px;">
-        <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">NAMA UNIT *</label>
+        <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">NAMA UNIT *</label>
         <input id="swalUnitName" type="text" placeholder="cth: KRI Diponegoro"
-               style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;">
+               style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;">
       </div>
       <div style="text-align:left;margin-bottom:12px;">
-        <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">JENIS UNSUR *</label>
+        <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">JENIS UNSUR *</label>
         <select id="swalUnitType"
-          style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;">
+          style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;">
           ${options}
         </select>
       </div>
+      <div style="text-align:left;margin-bottom:12px;">
+        <label for="swalUnitSide" style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">PIHAK</label>
+        <select id="swalUnitSide" style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;">${sideOptions()}</select>
+      </div>
       ${gmapFields}
       <div style="text-align:left;">
-        <label style="font-size:11px;color:#3a5070;letter-spacing:1px;display:block;margin-bottom:6px;">
-          DESKRIPSI <span style="color:#1e2d4a;">(opsional)</span>
+        <label style="font-size:14px;color:#A9BBC7;display:block;margin-bottom:6px;">
+          DESKRIPSI <span style="color:#A9BBC7;">(opsional)</span>
         </label>
         <textarea id="swalUnitDesc" placeholder="cth: Kapal perang kelas SIGMA..."
-                  style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;border-radius:6px;padding:9px 14px;font-size:12px;color:#c0d8f0;outline:none;resize:vertical;min-height:70px;font-family:inherit;"></textarea>
+                  style="width:100%;background:#18242E;border:1px solid #3D5262;border-radius: 3px;padding:9px 14px;font-size:14px;color:#EDF2F5;outline:none;resize:vertical;min-height:70px;font-family:inherit;"></textarea>
       </div>`,
         showCancelButton: true,
         confirmButtonText: 'Tambah Unit',
         cancelButtonText: 'Batal',
-        confirmButtonColor: '#00cfff',
-        cancelButtonColor: '#1e2d4a',
+        confirmButtonColor: '#F2B233',
+        cancelButtonColor: '#A9BBC7',
         preConfirm: () => {
             const name = document.getElementById('swalUnitName').value.trim();
             const typeId = document.getElementById('swalUnitType').value;
@@ -1699,6 +1634,7 @@ async function openAddUnitModal() {
             const payload = {
                 name,
                 unit_type_id: typeId,
+                side: document.getElementById('swalUnitSide').value,
                 description: desc
             };
 
@@ -1732,7 +1668,7 @@ async function openAddUnitModal() {
                     });
                 }
             } catch (e) {
-                toastr.error('Gagal tambah unit.');
+                toastr.error(apiError(e, 'Gagal tambah unit.'));
             }
         }
     });
@@ -1756,20 +1692,21 @@ function toggleTrail() {
 
     const btn = document.getElementById('btnTrail');
     if (btn) {
-        btn.style.color = trailVisible ? '#00cfff' : '#3a5070';
-        btn.style.borderColor = trailVisible ? '#00cfff44' : '#1e2d4a';
+        btn.style.color = trailVisible ? '#F2B233' : '#A9BBC7';
+        btn.style.borderColor = trailVisible ? '#F2B23344' : '#3D5262';
     }
 }
 
 function addHistoryEntry(name, typeName, xOrLat, yOrLng, movedBy = null, mode = 'custom') {
     const list = document.getElementById('historyList');
     if (!list) return;
+    if (!list.querySelector('.history-entry')) list.innerHTML = ''; // buang "No activity yet"
 
     const now = new Date().toLocaleTimeString('id-ID', {
         hour: '2-digit',
         minute: '2-digit'
     });
-    const byText = movedBy ? `<span style="color:#00cfff66;font-size:9px;">by ${movedBy}</span>` : '';
+    const byText = movedBy ? `<span style="color:#F2B23366;font-size:13px;">by ${escHtml(movedBy)}</span>` : '';
 
     let posText = '';
     if (mode === 'google') {
@@ -1781,9 +1718,9 @@ function addHistoryEntry(name, typeName, xOrLat, yOrLng, movedBy = null, mode = 
     const entry = document.createElement('div');
     entry.className = 'history-entry';
     entry.innerHTML = `
-    <div class="h-dot" style="background:#00cfff;"></div>
+    <div class="h-dot" style="background:#F2B233;"></div>
     <div class="h-content">
-      <div class="h-name">${name}</div>
+      <div class="h-name">${escHtml(name)}</div>
       <div class="h-pos">${posText}</div>
       ${byText}
     </div>
@@ -1799,7 +1736,8 @@ function updateStats(units) {
 
     const counts = {};
     units.forEach((u) => {
-        counts[u.type_name] = (counts[u.type_name] || 0) + 1;
+        const type = u.type_name || '?';
+        counts[type] = (counts[type] || 0) + 1;
     });
 
     const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
@@ -1807,7 +1745,7 @@ function updateStats(units) {
     if (el && top) {
         el.innerHTML = `
       <span class="stat-val">${counts[top]}</span>
-      <span class="stat-label">${top.toUpperCase()}</span>`;
+      <span class="stat-label">${escHtml(top.toUpperCase())}</span>`;
     }
 }
 
@@ -1816,15 +1754,15 @@ function updateSidebarList(units) {
     if (!list) return;
 
     if (!units.length) {
-        list.innerHTML = '<div style="font-size:11px;color:#1e2d4a;padding:8px;">Belum ada unit</div>';
+        list.innerHTML = '<div style="font-size:14px;color:#A9BBC7;padding:8px;">Belum ada unit</div>';
         return;
     }
     list.innerHTML = units.map((u) => `
     <div class="unit-item" onclick="focusUnit(${u.id})">
-      <div class="unit-dot" style="background:#00cfff;"></div>
-      <span class="unit-item-name">${u.name}</span>
-      <span class="unit-item-badge" style="background:#0e2040;color:#00cfff;border:0.5px solid #00cfff44;">
-        ${u.type_name || '?'}
+      <div class="unit-dot" style="background:${sideOf(u).color};"></div>
+      <span class="unit-item-name">${escHtml(u.name)}</span>
+      <span class="unit-item-badge" style="background:#3A3F3A;color:#F2B233;border:1px solid #F2B23344;">
+        ${escHtml(u.type_name || '?')}
       </span>
     </div>`).join('');
 }
@@ -1837,7 +1775,7 @@ function updateFilterChips(units) {
     chips.innerHTML = `<span class="f-chip chip-all" data-type="all" onclick="filterUnits('all',this)">All</span>`;
     types.forEach((t) => {
         chips.innerHTML +=
-            `<span class="f-chip chip-custom" data-type="${t}" onclick="filterUnits('${t}',this)">${t}</span>`;
+            `<span class="f-chip chip-custom" data-type="${escHtml(t)}" onclick="filterUnits(this.dataset.type,this)">${escHtml(t)}</span>`;
     });
 }
 
@@ -1872,9 +1810,11 @@ function focusUnit(id) {
         if (!obj || !canvas) return;
         canvas.setActiveObject(obj);
         const center = canvas.getCenter();
-        canvas.viewportTransform[4] = center.left - obj.left * zoomLevel;
-        canvas.viewportTransform[5] = center.top - obj.top * zoomLevel;
-        canvas.renderAll();
+        canvas.setViewportTransform([
+            zoomLevel, 0, 0, zoomLevel,
+            center.left - obj.left * zoomLevel,
+            center.top - obj.top * zoomLevel,
+        ]);
     }
 }
 
@@ -1979,8 +1919,8 @@ function setupSocketListeners() {
                 left: pos.x,
                 top: pos.y
             }, {
-                duration: 100,
-                onChange: canvas.renderAll.bind(canvas),
+                duration: 60,
+                onChange: () => canvas.requestRenderAll(),
                 easing: fabric.util.ease.easeOutQuad,
                 onComplete: () => obj.setCoords(),
             });
@@ -1999,7 +1939,7 @@ function setupSocketListeners() {
                     const dist = Math.abs(newX - prevX) + Math.abs(newY - prevY);
 
                     if (dist > 0.001) {
-                        const trailColor = data.color || obj.data.color || '#00cfff';
+                        const trailColor = data.color || obj.data.color || '#F2B233';
                         addTrailPoint(data.unit_id, prevX, prevY, newX, newY, trailColor);
                     }
                 }
@@ -2043,7 +1983,7 @@ function setupSocketListeners() {
         if (currentMode === 'google') {
             const obj = gmapMarkers[data.unit_id];
             if (!obj) return;
-            obj.marker.setTitle(data.name);
+            setMarkerName(obj.marker, data.name);
             obj.unit.name = data.name;
             obj.unit.description = data.description;
 
@@ -2067,6 +2007,7 @@ function setupSocketListeners() {
             const allUnits = Object.values(unitObjs).map((o) => o.data);
             updateSidebarList(allUnits);
         }
+        if (data.side) reloadUnits();
         toastr.info(`Unit diupdate: ${data.name}`, '', {
             timeOut: 2500
         });
@@ -2143,432 +2084,62 @@ function setupSocketListeners() {
         setTimeout(() => window.location.reload(), 3000);
     });
 
-    // ── Playback sync ──
-    socket.on('playback_load', async (data) => {
-        toastr.info(
-            `Scenario "${data.name}" sedang diload...`,
-            '', {
-                timeOut: 2000
-            }
-        );
-        await loadScenarioForPlayback(data.scenario_id);
-    });
-
-    socket.on('playback_control', (data) => {
-        if (data.action === 'play') {
-            // Sync waktu dari pengirim
-            playbackTime = data.time || 0;
-            playbackSpeed = data.speed || 1;
-            document.getElementById('pbSpeed').value = playbackSpeed;
-            playbackPlay();
-        } else if (data.action === 'pause') {
-            playbackPaused = true;
-            playbackTime = data.time || playbackTime;
-            document.getElementById('pbBtnPlay').style.display = 'flex';
-            document.getElementById('pbBtnPause').style.display = 'none';
-        } else if (data.action === 'stop') {
-            playbackStop();
+    // ── Paparan dimulai: layar ini ikut menampilkannya ──
+    let paparanFresh = false; // true = baru dimulai saat halaman ini terbuka
+    socket.on('paparan_fase', (data) => {
+        const url = `/scenarios/paparan/${parseInt(data.scenario_id, 10)}?ikuti=1`;
+        // Pengelola yang sengaja membuka Live Map tidak ditarik ke paparan yang sudah berjalan
+        if (CAN_EDIT && !paparanFresh) {
+            paparanFresh = true;
+            toastr.info(`Paparan "${data.name}" sedang berjalan. Klik untuk mengikuti.`, '', {
+                timeOut: 10000,
+                onclick: () => window.location = url
+            });
+            return;
         }
+        window.location = url;
     });
+    socket.on('paparan_kosong', () => paparanFresh = true);
+    socket.on('paparan_tutup', () => paparanFresh = true);
+
+    socket.on('connect', () => socket.emit('paparan_sync'));
+    if (socket.connected) socket.emit('paparan_sync');
 }
 
 // ════════════════════════════════════════════════════════════════
 // BOOTSTRAP & EVENT LISTENERS
 // ════════════════════════════════════════════════════════════════
-const btnAddUnit = document.getElementById('btnAddUnit');
-if (btnAddUnit) btnAddUnit.addEventListener('click', openAddUnitModal);
+// Ikuti ukuran area peta: jendela berubah, sidebar/panel dibuka-tutup, rotasi HP
+let resizeTimer = null;
+let lastSize = '';
+new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        const size = wrap.offsetWidth + 'x' + wrap.offsetHeight;
+        if (size === lastSize || !mapData || currentMode !== 'custom' || !canvas || !bgImage) return;
+        lastSize = size;
 
-window.addEventListener('resize', () => {
-    if (!mapData || currentMode !== 'custom' || !canvas) return;
-    canvas.setWidth(wrap.offsetWidth);
-    canvas.setHeight(wrap.offsetHeight);
-    loadBgImage(mapData.image_path, () => {
-        Object.values(unitObjs).forEach((o) => canvas.remove(o));
-        unitObjs = {};
-        loadUnitsCustom();
-    });
+        canvas.setWidth(wrap.offsetWidth);
+        canvas.setHeight(wrap.offsetHeight);
+        closePopup();
+        loadBgImage(mapData.image_path, async () => {
+            await loadUnitsCustom();
+            await loadTrailsCustom();
+        });
+    }, 200);
+}).observe(wrap);
+
+loadMap().then(async () => {
+    lastSize = wrap.offsetWidth + 'x' + wrap.offsetHeight;
+    setupSocketListeners();
+
+    // Dibuka dari tombol di halaman lain: ?add=1
+    const params = new URLSearchParams(window.location.search);
+    if (![...params.keys()].length) return;
+    history.replaceState(null, '', '/dashboard');
+    if (!CAN_EDIT || !mapData) return;
+
+    if (params.get('add')) openAddUnitModal();
 });
-
-loadMap().then(() => {
-    const waitSocket = setInterval(() => {
-        if (typeof socket !== 'undefined' && socket && socket.connected) {
-            clearInterval(waitSocket);
-            setupSocketListeners();
-        }
-    }, 300);
-});
-
-
-
-// ════════════════════════════════════════
-// PLAYBACK ENGINE
-// ════════════════════════════════════════
-
-let playbackData = null; // data scenario
-let playbackTimer = null; // interval timer
-let playbackRunning = false;
-let playbackPaused = false;
-let playbackTime = 0; // detik dari jam mulai
-let playbackDuration = 0; // total durasi dalam detik
-let playbackSpeed = 1;
-
-// Buka selector scenario
-async function openScenarioSelector() {
-    try {
-        const res = await axios.get('/api/scenarios/list');
-        const scenarios = res.data.scenarios;
-
-        if (!scenarios.length) {
-            Swal.fire({
-                title: 'Belum Ada Scenario',
-                html: 'Buat scenario dulu di menu <strong style="color:#00cfff">Scenarios</strong>.',
-                icon: 'info',
-                background: '#0d1220',
-                color: '#c0d8f0',
-                confirmButtonColor: '#00cfff',
-            });
-            return;
-        }
-
-        const options = scenarios.map(s =>
-            `<option value="${s.id}">${s.name} (${s.start_time})</option>`
-        ).join('');
-
-        Swal.fire({
-            title: 'Pilih Scenario',
-            background: '#0d1220',
-            color: '#c0d8f0',
-            html: `
-        <div style="text-align:left;">
-          <label style="font-size:11px;color:#3a5070;letter-spacing:1px;
-                        display:block;margin-bottom:6px;">SCENARIO</label>
-          <select id="swalScenario"
-            style="width:100%;background:#0a1220;border:0.5px solid #1e2d4a;
-                   border-radius:6px;padding:9px 14px;font-size:12px;
-                   color:#c0d8f0;outline:none;">
-            ${options}
-          </select>
-        </div>`,
-            showCancelButton: true,
-            confirmButtonText: '<i class="fa fa-play"></i> Load & Play',
-            cancelButtonText: 'Batal',
-            confirmButtonColor: '#22c55e',
-            cancelButtonColor: '#1e2d4a',
-            preConfirm: () => document.getElementById('swalScenario').value,
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                await loadScenarioForPlayback(result.value);
-            }
-        });
-    } catch (e) {
-        toastr.error('Gagal load scenarios.');
-    }
-}
-
-// Load scenario data
-async function loadScenarioForPlayback(scenarioId) {
-    try {
-        const res = await axios.get(`/api/scenarios/${scenarioId}/playback`);
-        playbackData = res.data;
-
-        const sc = playbackData.scenario;
-
-        // Hitung durasi total
-        const allTimes = playbackData.units.flatMap(u =>
-            u.waypoints.map(w => timeToSeconds(w.scheduled_time))
-        );
-        const startSec = timeToSeconds(sc.start_time);
-        const maxSec = Math.max(...allTimes);
-        playbackDuration = maxSec - startSec;
-        playbackTime = 0;
-        playbackSpeed = parseInt(sc.speed) || 1;
-
-        document.getElementById('pbScenarioName').textContent = sc.name;
-        document.getElementById('pbSpeed').value = playbackSpeed;
-        document.getElementById('pbClock').textContent = sc.start_time;
-        document.getElementById('pbProgress').style.width = '0%';
-
-        // Render waypoint labels
-        renderWaypointLabels();
-
-        // Tampilkan playback bar
-        document.getElementById('playbackBar').style.display = 'block';
-
-        toastr.info(`Scenario "${sc.name}" siap diplay!`, '', {
-            timeOut: 2000
-        });
-
-        // Emit ke semua user
-        if (socket && socket.connected) {
-            socket.emit('playback_load', {
-                scenario_id: scenarioId,
-                name: sc.name,
-            });
-        }
-
-    } catch (e) {
-        toastr.error('Gagal load scenario.');
-    }
-}
-
-// Render label waypoint di progress bar
-function renderWaypointLabels() {
-    if (!playbackData) return;
-    const sc = playbackData.scenario;
-    const startSec = timeToSeconds(sc.start_time);
-    const labels = document.getElementById('pbWaypointLabels');
-
-    // Ambil semua waktu unik
-    const times = [...new Set(
-        playbackData.units.flatMap(u =>
-            u.waypoints.map(w => w.scheduled_time)
-        )
-    )].sort();
-
-    labels.innerHTML = times.map(t => {
-        const pct = ((timeToSeconds(t) - startSec) / playbackDuration) * 100;
-        return `<span style="position:absolute;left:${pct}%;
-                         transform:translateX(-50%);color:#2a4060;">
-              ${t.substring(0,5)}
-            </span>`;
-    }).join('');
-    labels.style.position = 'relative';
-    labels.style.height = '14px';
-}
-
-// Play
-function playbackPlay() {
-    if (!playbackData) return;
-    playbackRunning = true;
-    playbackPaused = false;
-    playbackSpeed = parseInt(document.getElementById('pbSpeed').value);
-
-    document.getElementById('pbBtnPlay').style.display = 'none';
-    document.getElementById('pbBtnPause').style.display = 'flex';
-
-    const sc = playbackData.scenario;
-    const startSec = timeToSeconds(sc.start_time);
-
-    // Clear timer lama
-    if (playbackTimer) clearInterval(playbackTimer);
-
-    // Tick setiap 100ms
-    playbackTimer = setInterval(() => {
-        if (!playbackRunning || playbackPaused) return;
-
-        playbackTime += 0.1 * playbackSpeed;
-
-        // Update jam
-        const currentSec = startSec + playbackTime;
-        document.getElementById('pbClock').textContent =
-            secondsToTime(currentSec);
-
-        // Update progress
-        const pct = Math.min(100, (playbackTime / playbackDuration) * 100);
-        document.getElementById('pbProgress').style.width = pct + '%';
-
-        // Update posisi unit
-        updateUnitPositions(currentSec);
-
-        // Selesai
-        if (playbackTime >= playbackDuration) {
-            playbackStop();
-            toastr.success('Scenario selesai!');
-        }
-
-    }, 100);
-
-    // Emit play ke semua user
-    if (socket && socket.connected) {
-        socket.emit('playback_control', {
-            action: 'play',
-            scenario_id: playbackData.scenario.id,
-            time: playbackTime,
-            speed: playbackSpeed,
-        });
-    }
-}
-
-// Pause
-function playbackPause() {
-    playbackPaused = true;
-    document.getElementById('pbBtnPlay').style.display = 'flex';
-    document.getElementById('pbBtnPause').style.display = 'none';
-
-    if (socket && socket.connected) {
-        socket.emit('playback_control', {
-            action: 'pause',
-            time: playbackTime,
-        });
-    }
-}
-
-// Stop
-function playbackStop() {
-    playbackRunning = false;
-    playbackPaused = false;
-    playbackTime = 0;
-
-    if (playbackTimer) {
-        clearInterval(playbackTimer);
-        playbackTimer = null;
-    }
-
-    document.getElementById('pbBtnPlay').style.display = 'flex';
-    document.getElementById('pbBtnPause').style.display = 'none';
-    document.getElementById('pbProgress').style.width = '0%';
-
-    if (playbackData) {
-        document.getElementById('pbClock').textContent =
-            playbackData.scenario.start_time;
-    }
-
-    // Reset posisi unit ke posisi awal waypoint
-    resetUnitsToStart();
-
-    if (socket && socket.connected) {
-        socket.emit('playback_control', {
-            action: 'stop'
-        });
-    }
-}
-
-// Close playback
-function closePlayback() {
-    playbackStop();
-    document.getElementById('playbackBar').style.display = 'none';
-    playbackData = null;
-}
-
-// Update posisi unit berdasarkan waktu saat ini
-function updateUnitPositions(currentSec) {
-    if (!playbackData) return;
-
-    playbackData.units.forEach(unitData => {
-        const wps = unitData.waypoints;
-        if (!wps.length) return;
-
-        // Cari 2 waypoint yang mengapit waktu sekarang
-        let wpFrom = null;
-        let wpTo = null;
-
-        for (let i = 0; i < wps.length - 1; i++) {
-            const t1 = timeToSeconds(wps[i].scheduled_time);
-            const t2 = timeToSeconds(wps[i + 1].scheduled_time);
-
-            if (currentSec >= t1 && currentSec <= t2) {
-                wpFrom = wps[i];
-                wpTo = wps[i + 1];
-                break;
-            }
-        }
-
-        if (!wpFrom) {
-            // Belum sampai waypoint pertama
-            if (currentSec < timeToSeconds(wps[0].scheduled_time)) return;
-            // Sudah melewati waypoint terakhir
-            wpFrom = wps[wps.length - 1];
-            wpTo = null;
-        }
-
-        let pos;
-        if (wpTo) {
-            // Interpolasi posisi antara 2 waypoint
-            const t1 = timeToSeconds(wpFrom.scheduled_time);
-            const t2 = timeToSeconds(wpTo.scheduled_time);
-            const progress = (currentSec - t1) / (t2 - t1);
-
-            if (currentMode === 'google') {
-                pos = {
-                    lat: parseFloat(wpFrom.lat) + (parseFloat(wpTo.lat) - parseFloat(wpFrom.lat)) *
-                        progress,
-                    lng: parseFloat(wpFrom.lng) + (parseFloat(wpTo.lng) - parseFloat(wpFrom.lng)) *
-                        progress,
-                };
-            } else {
-                pos = {
-                    px: parseFloat(wpFrom.pos_x) + (parseFloat(wpTo.pos_x) - parseFloat(wpFrom.pos_x)) *
-                        progress,
-                    py: parseFloat(wpFrom.pos_y) + (parseFloat(wpTo.pos_y) - parseFloat(wpFrom.pos_y)) *
-                        progress,
-                };
-            }
-        } else {
-            // Di posisi waypoint terakhir
-            if (currentMode === 'google') {
-                pos = {
-                    lat: parseFloat(wpFrom.lat),
-                    lng: parseFloat(wpFrom.lng)
-                };
-            } else {
-                pos = {
-                    px: parseFloat(wpFrom.pos_x),
-                    py: parseFloat(wpFrom.pos_y)
-                };
-            }
-        }
-
-        // Move unit di canvas
-        moveUnitPlayback(unitData.unit_id, pos);
-    });
-}
-
-// Gerakkan unit saat playback
-function moveUnitPlayback(unitId, pos) {
-    if (currentMode === 'google') {
-        const obj = gmapMarkers[unitId];
-        if (!obj) return;
-        obj.marker.setPosition(new google.maps.LatLng(pos.lat, pos.lng));
-    } else {
-        const obj = unitObjs[unitId];
-        if (!obj) return;
-        const canvasPos = percentToCanvas(pos.px, pos.py);
-        obj.set({
-            left: canvasPos.x,
-            top: canvasPos.y
-        });
-        obj.setCoords();
-        canvas.requestRenderAll();
-    }
-}
-
-// Reset unit ke posisi waypoint pertama
-function resetUnitsToStart() {
-    if (!playbackData) return;
-    playbackData.units.forEach(unitData => {
-        const wp = unitData.waypoints[0];
-        if (!wp) return;
-        if (currentMode === 'google') {
-            const pos = {
-                lat: parseFloat(wp.lat),
-                lng: parseFloat(wp.lng)
-            };
-            moveUnitPlayback(unitData.unit_id, pos);
-        } else {
-            const pos = {
-                px: parseFloat(wp.pos_x),
-                py: parseFloat(wp.pos_y)
-            };
-            moveUnitPlayback(unitData.unit_id, pos);
-        }
-    });
-}
-
-// Helper — konversi time string ke detik
-function timeToSeconds(timeStr) {
-    if (!timeStr) return 0;
-    const parts = timeStr.split(':').map(Number);
-    return parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
-}
-
-// Helper — konversi detik ke time string
-function secondsToTime(totalSec) {
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = Math.floor(totalSec % 60);
-    return String(h).padStart(2, '0') + ':' +
-        String(m).padStart(2, '0') + ':' +
-        String(s).padStart(2, '0');
-}
 </script>
 <?= $this->endSection() ?>

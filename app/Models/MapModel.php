@@ -9,7 +9,7 @@ class MapModel extends Model
     protected $allowedFields = [
         'name', 'map_type', 'image_path',
         'gmap_api_key', 'gmap_lat', 'gmap_lng', 'gmap_zoom',
-        'is_active', 'uploaded_by',
+        'is_active', 'uploaded_by', 'width_nm',
         'created_at', 'updated_at'
     ];
     protected $useTimestamps = true;

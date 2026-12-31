@@ -21,8 +21,17 @@ class AuthController extends BaseController
 
     public function doLogin()
     {
-        $email    = $this->request->getPost('email');
-        $password = $this->request->getPost('password');
+        $email    = trim((string) $this->request->getPost('email'));
+        $password = (string) $this->request->getPost('password');
+
+        // Maksimal 10 percobaan per 5 menit untuk kombinasi IP + email
+        $throttler = service('throttler');
+        $key       = 'login_' . md5($this->request->getIPAddress() . '|' . strtolower($email));
+        if (!$throttler->check($key, 10, 5 * MINUTE)) {
+            return redirect()->back()
+                ->with('error', 'Terlalu banyak percobaan. Coba lagi dalam ' . $throttler->getTokenTime() . ' detik.')
+                ->withInput();
+        }
 
         $userModel = new UserModel();
         $user      = $userModel->findByEmail($email);
@@ -30,6 +39,11 @@ class AuthController extends BaseController
         if (!$user || !password_verify($password, $user['password'])) {
             return redirect()->back()->with('error', 'Email atau password salah.')->withInput();
         }
+
+        $throttler->remove($key);
+
+        // ID session baru setelah login (mencegah session fixation)
+        session()->regenerate(true);
 
         // Simpan session
         session()->set([

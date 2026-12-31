@@ -8,6 +8,8 @@ use App\Models\UserModel;
 
 class UserController extends BaseController
 {
+    private const ROLES = ['superadmin', 'admin', 'pelaku'];
+
     protected $userModel;
 
     public function __construct()
@@ -38,6 +40,13 @@ class UserController extends BaseController
             return redirect()->back()->with('error', 'Semua field wajib diisi.');
         }
 
+        if (!in_array($role, self::ROLES, true) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('error', 'Role atau format email tidak valid.');
+        }
+        if (strlen($password) < 6) {
+            return redirect()->back()->with('error', 'Password minimal 6 karakter.');
+        }
+
         // Cek email duplikat
         if ($this->userModel->findByEmail($email)) {
             return redirect()->back()->with('error', 'Email sudah digunakan.');
@@ -61,6 +70,17 @@ class UserController extends BaseController
         $email    = $this->request->getPost('email');
         $role     = $this->request->getPost('role');
         $password = $this->request->getPost('password');
+
+        if (empty($name) || !in_array($role, self::ROLES, true) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('error', 'Nama, email, atau role tidak valid.');
+        }
+        if (!empty($password) && strlen($password) < 6) {
+            return redirect()->back()->with('error', 'Password minimal 6 karakter.');
+        }
+        // Mencegah superadmin tidak sengaja mencabut aksesnya sendiri
+        if ($id == session()->get('user_id') && $role !== 'superadmin') {
+            return redirect()->back()->with('error', 'Tidak bisa menurunkan role akun sendiri.');
+        }
 
         // Cek email duplikat (kecuali milik sendiri)
         $existing = $this->userModel->findByEmail($email);

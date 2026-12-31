@@ -7,11 +7,12 @@
     <title>TFG — <?= $title ?? 'Dashboard' ?></title>
 
     <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/lib/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/lib/fontawesome/css/all.min.css" rel="stylesheet">
     <!-- Toastr -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
+    <link href="/assets/lib/toastr.min.css" rel="stylesheet">
+    <link href="/assets/app/fonts.css" rel="stylesheet">
 
     <style>
     * {
@@ -21,10 +22,10 @@
     }
 
     body {
-        background: #0a0e1a;
-        font-family: 'Inter', 'Segoe UI', sans-serif;
-        font-size: 13px;
-        color: #e0e6f0;
+        background: #18242E;
+        font-family: 'Barlow', 'Segoe UI', sans-serif;
+        font-size:15px;
+        color: #EDF2F5;
         height: 100vh;
         overflow: hidden;
         display: flex;
@@ -34,8 +35,8 @@
     /* ── TOPBAR ── */
     .topbar {
         height: 50px;
-        background: #0d1220;
-        border-bottom: 0.5px solid #1e2d4a;
+        background: #22313D;
+        border-bottom: 1px solid #3D5262;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -57,31 +58,31 @@
     }
 
     .brand-text {
-        font-size: 15px;
+        font-size:15px;
         font-weight: 600;
-        color: #00cfff;
-        letter-spacing: 3px;
+        color: #F2B233;
+        
     }
 
     .brand-sep {
         width: 0.5px;
         height: 18px;
-        background: #1e2d4a;
+        background: #3D5262;
     }
 
     .page-title {
-        font-size: 12px;
-        color: #5070a0;
-        letter-spacing: 1px;
+        font-size:14px;
+        color: #A9BBC7;
+        
     }
 
     .status-pill {
         display: flex;
         align-items: center;
         gap: 5px;
-        background: #0e1a2a;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 20px;
+        background: #18242E;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 3px 10px;
     }
 
@@ -89,12 +90,12 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: #00ff99;
+        background: #6FCB8B;
         animation: blink 2s infinite;
     }
 
     .status-dot.off {
-        background: #ff4455;
+        background: #FF8A78;
         animation: none;
     }
 
@@ -111,18 +112,18 @@
     }
 
     .status-text {
-        font-size: 10px;
-        color: #3a6040;
-        letter-spacing: 1px;
+        font-size:13px;
+        color: #6FCB8B;
+        
     }
 
     .toggle-btn {
         width: 30px;
         height: 30px;
-        border-radius: 6px;
-        background: #0e1a2a;
-        border: 0.5px solid #1e2d4a;
-        color: #3a5070;
+        border-radius: 3px;
+        background: #18242E;
+        border: 1px solid #3D5262;
+        color: #A9BBC7;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -132,23 +133,23 @@
     }
 
     .toggle-btn:hover {
-        color: #00cfff;
-        border-color: #00cfff44;
+        color: #F2B233;
+        border-color: #F2B23344;
     }
 
     .toggle-btn.active {
-        color: #00cfff;
-        border-color: #00cfff55;
-        background: #0e2040;
+        color: #F2B233;
+        border-color: #F2B23355;
+        background: #3A3F3A;
     }
 
     .btn-add-unit {
-        background: #00cfff18;
-        border: 0.5px solid #00cfff55;
-        color: #00cfff;
-        font-size: 11px;
+        background: #F2B23318;
+        border: 1px solid #F2B23355;
+        color: #F2B233;
+        font-size:14px;
         padding: 5px 12px;
-        border-radius: 5px;
+        border-radius: 3px;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -158,16 +159,16 @@
     }
 
     .btn-add-unit:hover {
-        background: #00cfff28;
+        background: #F2B23328;
     }
 
     .user-chip {
         display: flex;
         align-items: center;
         gap: 6px;
-        background: #0e1a2a;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 20px;
+        background: #18242E;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 3px 10px 3px 5px;
         cursor: pointer;
         position: relative;
@@ -177,24 +178,24 @@
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: #00cfff22;
-        border: 1px solid #00cfff55;
+        background: #F2B23322;
+        border: 1px solid #F2B23355;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 9px;
-        color: #00cfff;
+        font-size:13px;
+        color: #F2B233;
         font-weight: 600;
     }
 
     .user-name {
-        font-size: 11px;
-        color: #5070a0;
+        font-size:14px;
+        color: #A9BBC7;
     }
 
     .user-role {
-        font-size: 10px;
-        color: #2a4060;
+        font-size:13px;
+        color: #A9BBC7;
     }
 
     /* User dropdown */
@@ -202,9 +203,9 @@
         position: absolute;
         top: 38px;
         right: 0;
-        background: #0d1220;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 8px;
+        background: #22313D;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 6px;
         min-width: 150px;
         display: none;
@@ -220,24 +221,24 @@
         align-items: center;
         gap: 8px;
         padding: 8px 10px;
-        border-radius: 5px;
-        font-size: 12px;
-        color: #5070a0;
+        border-radius: 3px;
+        font-size:14px;
+        color: #A9BBC7;
         cursor: pointer;
         text-decoration: none;
     }
 
     .dropdown-item-custom:hover {
-        background: #0e1a2a;
-        color: #c0d8f0;
+        background: #18242E;
+        color: #EDF2F5;
     }
 
     .dropdown-item-custom.danger {
-        color: #ff6070;
+        color: #FF8A78;
     }
 
     .dropdown-item-custom.danger:hover {
-        background: #ff445518;
+        background: #FF8A7818;
     }
 
     /* ── BODY LAYOUT ── */
@@ -250,8 +251,8 @@
     /* ── SIDEBAR ── */
     .sidebar {
         width: 220px;
-        background: #0d1220;
-        border-right: 0.5px solid #1e2d4a;
+        background: #22313D;
+        border-right: 1px solid #3D5262;
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
@@ -266,30 +267,30 @@
 
     .sidebar-logo {
         padding: 16px;
-        border-bottom: 0.5px solid #1e2d4a;
+        border-bottom: 1px solid #3D5262;
         flex-shrink: 0;
     }
 
     .logo-main {
-        font-size: 14px;
+        font-size:15px;
         font-weight: 600;
-        color: #00cfff;
-        letter-spacing: 3px;
+        color: #F2B233;
+        
         white-space: nowrap;
     }
 
     .logo-sub {
-        font-size: 9px;
-        color: #2a3a50;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #A9BBC7;
+        
         margin-top: 2px;
         white-space: nowrap;
     }
 
     .nav-section-label {
-        font-size: 9px;
-        color: #1e2d4a;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #A9BBC7;
+        
         padding: 12px 14px 6px;
         white-space: nowrap;
     }
@@ -299,10 +300,10 @@
         align-items: center;
         gap: 10px;
         padding: 9px 14px;
-        color: #3a5070;
+        color: #A9BBC7;
         cursor: pointer;
         border-radius: 0;
-        font-size: 12px;
+        font-size:14px;
         text-decoration: none;
         white-space: nowrap;
         transition: all 0.15s;
@@ -310,20 +311,20 @@
     }
 
     .nav-link-custom:hover {
-        background: #0e1a2a;
-        color: #7090b0;
+        background: #18242E;
+        color: #A9BBC7;
     }
 
     .nav-link-custom.active {
-        background: #0e2040;
-        color: #00cfff;
-        border-left-color: #00cfff;
+        background: #3A3F3A;
+        color: #F2B233;
+        border-left-color: #F2B233;
     }
 
     .nav-link-custom i {
         width: 14px;
         text-align: center;
-        font-size: 12px;
+        font-size:14px;
     }
 
     /* Active units list */
@@ -331,7 +332,7 @@
         flex: 1;
         overflow-y: auto;
         padding: 8px;
-        border-top: 0.5px solid #1e2d4a;
+        border-top: 1px solid #3D5262;
     }
 
     .units-list::-webkit-scrollbar {
@@ -343,14 +344,14 @@
     }
 
     .units-list::-webkit-scrollbar-thumb {
-        background: #1e2d4a;
+        background: #3D5262;
         border-radius: 2px;
     }
 
     .units-list-title {
-        font-size: 9px;
-        color: #1e2d4a;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #A9BBC7;
+        
         padding: 4px 6px 8px;
         white-space: nowrap;
     }
@@ -360,14 +361,14 @@
         align-items: center;
         gap: 8px;
         padding: 6px 8px;
-        border-radius: 6px;
+        border-radius: 3px;
         margin-bottom: 2px;
         cursor: pointer;
         transition: background 0.15s;
     }
 
     .unit-item:hover {
-        background: #0e1a2a;
+        background: #18242E;
     }
 
     .unit-dot {
@@ -378,8 +379,8 @@
     }
 
     .unit-item-name {
-        font-size: 11px;
-        color: #5070a0;
+        font-size:14px;
+        color: #A9BBC7;
         flex: 1;
         white-space: nowrap;
         overflow: hidden;
@@ -387,9 +388,9 @@
     }
 
     .unit-item-badge {
-        font-size: 9px;
+        font-size:13px;
         padding: 1px 6px;
-        border-radius: 10px;
+        border-radius: 3px;
         white-space: nowrap;
     }
 
@@ -405,8 +406,8 @@
     /* ── RIGHT PANEL ── */
     .right-panel {
         width: 210px;
-        background: #0d1220;
-        border-left: 0.5px solid #1e2d4a;
+        background: #22313D;
+        border-left: 1px solid #3D5262;
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
@@ -421,36 +422,36 @@
 
     .panel-section {
         padding: 12px;
-        border-bottom: 0.5px solid #1e2d4a;
+        border-bottom: 1px solid #3D5262;
         flex-shrink: 0;
     }
 
     .panel-title {
-        font-size: 9px;
-        color: #1e2d4a;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #A9BBC7;
+        
         margin-bottom: 8px;
         white-space: nowrap;
     }
 
     .search-input {
         width: 100%;
-        background: #0a1220;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 5px;
+        background: #18242E;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 6px 10px;
-        font-size: 11px;
-        color: #7090b0;
+        font-size:14px;
+        color: #A9BBC7;
         outline: none;
         transition: border-color 0.2s;
     }
 
     .search-input:focus {
-        border-color: #00cfff44;
+        border-color: #F2B23344;
     }
 
     .search-input::placeholder {
-        color: #2a4060;
+        color: #A9BBC7;
     }
 
     .filter-chips {
@@ -461,11 +462,11 @@
     }
 
     .f-chip {
-        font-size: 10px;
+        font-size:13px;
         padding: 3px 9px;
-        border-radius: 20px;
+        border-radius: 3px;
         cursor: pointer;
-        border: 0.5px solid;
+        border: 1px solid;
         white-space: nowrap;
         transition: opacity 0.15s;
     }
@@ -475,15 +476,15 @@
     }
 
     .f-chip.chip-all {
-        background: #00cfff18;
-        color: #00cfff;
-        border-color: #00cfff44;
+        background: #F2B23318;
+        color: #F2B233;
+        border-color: #F2B23344;
     }
 
     .f-chip.chip-custom {
-        background: #0e1a2a;
-        color: #5070a0;
-        border-color: #1e2d4a;
+        background: #18242E;
+        color: #A9BBC7;
+        border-color: #3D5262;
     }
 
     .history-scroll {
@@ -497,7 +498,7 @@
     }
 
     .history-scroll::-webkit-scrollbar-thumb {
-        background: #1e2d4a;
+        background: #3D5262;
         border-radius: 2px;
     }
 
@@ -522,22 +523,22 @@
     }
 
     .h-name {
-        font-size: 11px;
-        color: #5070a0;
+        font-size:14px;
+        color: #A9BBC7;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .h-pos {
-        font-size: 10px;
-        color: #2a4060;
+        font-size:13px;
+        color: #A9BBC7;
         font-family: monospace;
     }
 
     .h-time {
-        font-size: 10px;
-        color: #1e2d4a;
+        font-size:13px;
+        color: #A9BBC7;
         white-space: nowrap;
         padding-top: 2px;
     }
@@ -545,8 +546,8 @@
     /* ── STATS BAR ── */
     .stats-bar {
         height: 42px;
-        background: #0d1220;
-        border-top: 0.5px solid #1e2d4a;
+        background: #22313D;
+        border-top: 1px solid #3D5262;
         display: flex;
         align-items: center;
         flex-shrink: 0;
@@ -559,7 +560,7 @@
         justify-content: center;
         gap: 7px;
         height: 100%;
-        border-right: 0.5px solid #1e2d4a;
+        border-right: 1px solid #3D5262;
     }
 
     .stat-item:last-child {
@@ -567,15 +568,15 @@
     }
 
     .stat-val {
-        font-size: 15px;
+        font-size:15px;
         font-weight: 600;
-        color: #00cfff;
+        color: #F2B233;
     }
 
     .stat-label {
-        font-size: 10px;
-        color: #2a4060;
-        letter-spacing: 1px;
+        font-size:13px;
+        color: #A9BBC7;
+        
     }
 
     /* ── CANVAS AREA ── */
@@ -583,7 +584,7 @@
         flex: 1;
         position: relative;
         overflow: hidden;
-        background: #060c18;
+        background: #18242E;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -595,13 +596,13 @@
         top: 10px;
         left: 50%;
         transform: translateX(-50%);
-        background: #0d1525cc;
-        border: 0.5px solid #00cfff22;
-        border-radius: 20px;
+        background: #22313DE6;
+        border: 1px solid #F2B23322;
+        border-radius: 3px;
         padding: 3px 14px;
-        font-size: 10px;
-        color: #00cfff44;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #F2B23344;
+        
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.3s;
@@ -619,13 +620,13 @@
         top: 10px;
         left: 50%;
         transform: translateX(-50%);
-        background: #0d1525cc;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 20px;
+        background: #22313DE6;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 4px 16px;
-        font-size: 10px;
-        color: #3a5570;
-        letter-spacing: 2px;
+        font-size:13px;
+        color: #A9BBC7;
+        
         white-space: nowrap;
         z-index: 10;
         transition: opacity 0.3s;
@@ -645,28 +646,28 @@
     .zoom-btn {
         width: 30px;
         height: 30px;
-        background: #0d1525cc;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 5px;
-        color: #4a6080;
+        background: #22313DE6;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
+        color: #A9BBC7;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        font-size: 16px;
+        font-size:16px;
         font-weight: 300;
         transition: color 0.2s;
         user-select: none;
     }
 
     .zoom-btn:hover {
-        color: #00cfff;
-        border-color: #00cfff44;
+        color: #F2B233;
+        border-color: #F2B23344;
     }
 
     .zoom-level {
-        font-size: 9px;
-        color: #2a4060;
+        font-size:13px;
+        color: #A9BBC7;
         text-align: center;
         padding: 2px 0;
         font-family: monospace;
@@ -677,12 +678,12 @@
         position: absolute;
         bottom: 16px;
         right: 16px;
-        background: #0d1525cc;
-        border: 0.5px solid #1e2d4a;
-        border-radius: 6px;
+        background: #22313DE6;
+        border: 1px solid #3D5262;
+        border-radius: 3px;
         padding: 6px 12px;
-        font-size: 10px;
-        color: #2a4060;
+        font-size:13px;
+        color: #A9BBC7;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -692,8 +693,8 @@
     }
 
     .upload-hint:hover {
-        color: #00cfff;
-        border-color: #00cfff44;
+        color: #F2B233;
+        border-color: #F2B23344;
     }
 
     /* No map placeholder */
@@ -703,16 +704,16 @@
         align-items: center;
         justify-content: center;
         gap: 12px;
-        color: #1e2d4a;
+        color: #A9BBC7;
     }
 
     .no-map i {
-        font-size: 40px;
+        font-size:40px;
     }
 
     .no-map p {
-        font-size: 12px;
-        letter-spacing: 1px;
+        font-size:14px;
+        
     }
 
     /* Fabric canvas */
@@ -722,11 +723,11 @@
 
     /* Flash messages */
     .flash-error {
-        background: #ff445518;
-        border: 0.5px solid #ff445544;
-        color: #ff8090;
-        font-size: 12px;
-        border-radius: 6px;
+        background: #FF8A7818;
+        border: 1px solid #FF8A7844;
+        color: #FF8A78;
+        font-size:14px;
+        border-radius: 3px;
         padding: 8px 14px;
     }
 
@@ -738,8 +739,8 @@
     /* Topbar responsive untuk layar HD */
     @media (max-width: 1366px) {
         .brand-text {
-            font-size: 13px;
-            letter-spacing: 2px;
+            font-size:15px;
+            
         }
 
         .page-title {
@@ -770,13 +771,58 @@
         }
 
         .stat-label {
-            font-size: 9px;
+            font-size:13px;
         }
 
         .stat-val {
-            font-size: 13px;
+            font-size:15px;
         }
     }
+
+    /* ── Gaya ruang kendali ── */
+    body { color-scheme: dark; }
+    button, input, select, textarea { font-family: inherit; }
+    .topbar { background: #0F1A23; border-bottom: 3px solid #F2B233; height: 60px; }
+    .topbar .brand-text { color: #FFFFFF; font: 700 28px/1 'Barlow Condensed', sans-serif; }
+    .topbar .page-title { color: #EDF2F5; font: 600 20px/1 'Barlow Condensed', sans-serif; }
+    .topbar .brand-sep { background: #3D5262; width: 1px; height: 26px; }
+    .topbar .btn-add-unit, .topbar #btnOpenScenario { background: #F2B233 !important; border: 0 !important; border-radius: 0; color: #14202A !important; font-weight: 600; font-size: 15px !important; min-height: 38px; padding: 0 16px !important; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+    .topbar #btnOpenScenario { background: #3D5262 !important; color: #FFFFFF !important; }
+    .topbar .btn-add-unit:hover, .topbar #btnOpenScenario:hover { filter: brightness(1.12); }
+    .ops-clock { display: flex; gap: 14px; font: 600 19px/1 'Barlow Condensed', sans-serif; color: #EDF2F5; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 6px; }
+    .ops-clock small { font: 500 13px/1 'Barlow', sans-serif; color: #A9BBC7; margin-left: 3px; }
+    .topbar .toggle-btn, .topbar .toggle-btn.active { background: transparent; border-color: #3D5262; color: #FFFFFF; width: 38px; height: 38px; }
+    .sidebar-logo { display: none; }
+    .nav-link-custom { font-size: 16px; font-weight: 500; padding: 12px 14px; border-left-width: 4px; }
+    .nav-link-custom.active { background: #F2B2331F; color: #FFFFFF; }
+    .nav-link-custom.active i { color: #F2B233; }
+    .nav-link-custom:hover { color: #FFFFFF; }
+    .unit-item-name, .h-name { color: #EDF2F5; }
+    .unit-dot { width: 11px; height: 11px; border-radius: 0; border: 1px solid #EDF2F5; }
+    .canvas-wrap { background: #101B24; }
+    /* Bingkai peta bergaris skala, seperti tepi peta laut */
+    .canvas-wrap::after {
+        content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; border: 1px solid #F2B233;
+        --t: #F2B233 0 1px, transparent 1px 20px;
+        background:
+            repeating-linear-gradient(90deg, var(--t)) top / 100% 7px no-repeat,
+            repeating-linear-gradient(90deg, var(--t)) bottom / 100% 7px no-repeat,
+            repeating-linear-gradient(0deg, var(--t)) left / 7px 100% no-repeat,
+            repeating-linear-gradient(0deg, var(--t)) right / 7px 100% no-repeat;
+    }
+    .zoom-btn { width: 40px; height: 40px; color: #FFFFFF; background: #22313D; }
+    .zoom-level { background: #22313D; color: #FFFFFF; }
+    body:not(:has(#canvasWrap)) .right-panel, body:not(:has(#canvasWrap)) #btnPanel { display: none; }
+    .stats-bar { height: 50px; background: #0F1A23; }
+    .stat-val, #statRole, #statConn { font: 700 22px/1 'Barlow Condensed', sans-serif !important; }
+    .popup-key, .popup-val { font-size: 13px; }
+    .f-chip, .toggle-btn { cursor: pointer; }
+    .search-input::placeholder { color: #A9BBC7; }
+    :focus-visible { outline: 2px solid #F2B233; outline-offset: 2px; }
+    .swal2-popup { font-family: 'Barlow', sans-serif; background: #22313D !important; color: #EDF2F5 !important; border-radius: 3px !important; border-top: 3px solid #F2B233; }
+    .swal2-confirm, .swal2-cancel { color: #14202A !important; font-weight: 600; }
+    .unit-item-badge { max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+    .unit-item-name { min-width: 82px; }
     </style>
 
     <?= $this->renderSection('extra_css') ?>
@@ -788,13 +834,19 @@
     <div class="topbar">
         <div class="topbar-left">
             <div class="toggle-btn active" id="btnSidebar" title="Toggle Sidebar">
-                <i class="fa fa-table-columns" style="font-size:12px;"></i>
+                <i class="fa fa-table-columns" style="font-size:14px;"></i>
             </div>
             <span class="brand-text">TFG</span>
             <div class="brand-sep"></div>
             <span class="page-title"><?= strtoupper($title ?? 'DASHBOARD') ?></span>
         </div>
         <div class="topbar-right">
+            <!-- Jam lokal dan jam Zulu (UTC) -->
+            <div class="ops-clock" aria-label="Jam">
+                <span><span id="clockLocal">--.--.--</span><small id="clockZone">LOKAL</small></span>
+                <span><span id="clockZulu">--.--</span><small>Z</small></span>
+            </div>
+
             <!-- Realtime status -->
             <div class="status-pill">
                 <div class="status-dot off" id="statusDot"></div>
@@ -803,38 +855,38 @@
 
             <!-- Add Unit (hanya admin & superadmin) -->
             <?php if (in_array(session()->get('role'), ['admin', 'superadmin'])): ?>
-            <div class="btn-add-unit" id="btnAddUnit">
-                <i class="fa fa-plus" style="font-size:10px;"></i> Add Unit
+            <div class="btn-add-unit" id="btnAddUnit" onclick="openFromTopbar('openAddUnitModal', 'add')">
+                <i class="fa fa-plus" style="font-size:13px;"></i> Add Unit
+            </div>
+
+            <!-- Tombol buka scenario di topbar (pengelola yang mengontrol, layar lain mengikuti) -->
+            <div id="btnOpenScenario" onclick="window.location='/scenarios'" style="background:#C9A6F018;border:1px solid #C9A6F055;
+            color:#C9A6F0;font-size:14px;padding:5px 12px;
+            border-radius: 3px;cursor:pointer;
+            display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                <i class="fa fa-film" style="font-size:13px;"></i> Skenario
             </div>
             <?php endif; ?>
-
-            <!-- Tombol buka scenario di topbar -->
-            <div id="btnOpenScenario" onclick="openScenarioSelector()" style="background:#a855f718;border:0.5px solid #a855f755;
-            color:#a855f7;font-size:11px;padding:5px 12px;
-            border-radius:5px;cursor:pointer;
-            display:flex;align-items:center;gap:6px;white-space:nowrap;">
-                <i class="fa fa-play" style="font-size:10px;"></i> Play Scenario
-            </div>
 
             <!-- User chip -->
             <div class="user-chip">
                 <div class="user-avatar">
-                    <?= strtoupper(substr(session()->get('name'), 0, 2)) ?>
+                    <?= esc(mb_strtoupper(mb_substr(session()->get('name'), 0, 2))) ?>
                 </div>
                 <div>
-                    <div class="user-name"><?= session()->get('name') ?></div>
+                    <div class="user-name"><?= esc(session()->get('name')) ?></div>
                     <div class="user-role"><?= strtoupper(session()->get('role')) ?></div>
                 </div>
                 <div class="user-dropdown">
                     <a href="/auth/logout" class="dropdown-item-custom danger">
-                        <i class="fa fa-right-from-bracket" style="font-size:11px;"></i> Logout
+                        <i class="fa fa-right-from-bracket" style="font-size:14px;"></i> Logout
                     </a>
                 </div>
             </div>
 
             <div class="toggle-btn active" id="btnPanel" title="Toggle Panel">
-                <!-- <i class="fa-solid fa-sidebar-flip" style="font-size:12px;"></i> -->
-                <i class="fa-solid fa-bars" style="font-size:12px;"></i>
+                <!-- <i class="fa-solid fa-sidebar-flip" style="font-size:14px;"></i> -->
+                <i class="fa-solid fa-bars" style="font-size:14px;"></i>
             </div>
         </div>
     </div>
@@ -875,7 +927,7 @@
 
                 <a href="/scenarios"
                     class="nav-link-custom <?= str_starts_with(uri_string(), 'scenarios') ? 'active' : '' ?>">
-                    <i class="fa fa-film"></i> Scenarios
+                    <i class="fa fa-film"></i> Skenario
                 </a>
 
                 <a href="/history"
@@ -885,17 +937,17 @@
 
                 <div class="nav-section-label" style="margin-top:auto;">ACTIVE UNITS</div>
                 <div class="units-list" id="sidebarUnitList">
-                    <div style="font-size:11px;color:#1e2d4a;padding:6px 8px;">Loading...</div>
+                    <div style="font-size:14px;color:#A9BBC7;padding:6px 8px;">Loading...</div>
                 </div>
             </div>
             <!-- Copyright -->
-            <div style="padding:12px 16px;border-top:0.5px solid #1e2d4a;
+            <div style="padding:12px 16px;border-top:1px solid #3D5262;
                   flex-shrink:0;">
-                <div style="font-size:10px;color:#274277;letter-spacing:1px;
+                <div style="font-size:13px;color:#A9BBC7;
                     white-space:nowrap;">
                     © <?= date('Y') ?> RIZQIMAULUDIN
                 </div>
-                <div style="font-size:9px;color:#162030;margin-top:2px;
+                <div style="font-size:13px;color:#A9BBC7;margin-top:2px;
                     white-space:nowrap;">
                     TACTICAL FLOOR GAME v1.0
                 </div>
@@ -921,13 +973,13 @@
                     <span class="stat-label">ONLINE</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-val" style="font-size:11px;" id="statRole">
+                    <span class="stat-val" style="font-size:14px;" id="statRole">
                         <?= strtoupper(session()->get('role')) ?>
                     </span>
                     <span class="stat-label">ROLE</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-val" style="font-size:11px;" id="statConn">OFF</span>
+                    <span class="stat-val" style="font-size:14px;" id="statConn">OFF</span>
                     <span class="stat-label">REALTIME</span>
                 </div>
             </div>
@@ -946,7 +998,7 @@
                 <div class="panel-title">POSITION HISTORY</div>
             </div>
             <div class="history-scroll" id="historyList">
-                <div style="font-size:11px;color:#1e2d4a;text-align:center;padding-top:20px;">
+                <div style="font-size:14px;color:#A9BBC7;text-align:center;padding-top:20px;">
                     No activity yet
                 </div>
             </div>
@@ -956,24 +1008,10 @@
 
 
 
-    <!-- Urutan HARUS seperti ini: -->
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.6.1/dist/socket.io.min.js"></script>
+    <?= $this->include('layouts/_core') ?>
+    <script src="/assets/lib/fabric.min.js"></script>
 
     <script>
-    // ── Toastr config ──
-    toastr.options = {
-        positionClass: 'toast-bottom-right',
-        timeOut: 3000,
-        progressBar: true,
-        closeButton: true,
-    };
-
     // ── Toggle Sidebar ──
     const sidebar = document.getElementById('sidebar');
     const rightPanel = document.getElementById('rightPanel');
@@ -1017,65 +1055,49 @@
         if (online) {
             dot.classList.remove('off');
             text.textContent = 'REALTIME';
-            text.style.color = '#3a6040';
+            text.style.color = '#6FCB8B';
             conn.textContent = 'ON';
-            conn.style.color = '#00ff99';
+            conn.style.color = '#6FCB8B';
         } else {
             dot.classList.add('off');
             text.textContent = 'OFFLINE';
-            text.style.color = '#604040';
+            text.style.color = '#FF8A78';
             conn.textContent = 'OFF';
-            conn.style.color = '#ff4455';
+            conn.style.color = '#FF8A78';
         }
-    }
-
-    // ── Flash messages → Toastr ──
-    <?php if (session()->getFlashdata('success')): ?>
-    toastr.success('<?= session()->getFlashdata('success') ?>');
-    <?php endif; ?>
-    <?php if (session()->getFlashdata('error')): ?>
-    toastr.error('<?= session()->getFlashdata('error') ?>');
-    <?php endif; ?>
-
-    // ── Socket.io Global Init ──
-    const SOCKET_URL = 'http://localhost:3000';
-    let socket = null;
-
-    function initSocket() {
-        socket = io(SOCKET_URL, {
-            transports: ['websocket', 'polling'],
-            reconnection: true,
-            reconnectionDelay: 2000,
-        });
-
-        socket.on('connect', () => {
-            setStatus(true);
-            // Kirim info user ke server
-            socket.emit('user_join', {
-                user_id: <?= session()->get('user_id') ?>,
-                name: '<?= session()->get('name') ?>',
-                role: '<?= session()->get('role') ?>',
-                map_id: <?= (new \App\Models\MapModel())->getActiveMap()['id'] ?? 1 ?>,
-            });
-        });
-
-        socket.on('disconnect', () => {
-            setStatus(false);
-        });
-
-        socket.on('connect_error', () => {
-            setStatus(false);
-        });
-
-        // Update jumlah user online di stats bar
-        socket.on('online_count', (count) => {
-            const el = document.getElementById('statOnline');
-            if (el) el.textContent = count;
-        });
     }
 
     // Jalankan socket saat halaman load
     initSocket();
+
+    // Halaman selain Live Map: isi daftar unit & total di bingkai halaman
+    if (!document.getElementById('canvasWrap')) {
+        axios.get('/api/units').then((res) => {
+            const units = res.data.units;
+            document.getElementById('statTotal').textContent = units.length;
+            document.getElementById('sidebarUnitList').innerHTML = units.map((u) => `
+                <div class="unit-item" onclick="window.location='/dashboard'">
+                  <div class="unit-dot" style="background:${{ lawan: '#B92B1A', netral: '#2F6B3C' }[u.side] || '#1459A8'};"></div>
+                  <span class="unit-item-name">${escHtml(u.name)}</span>
+                </div>`).join('') ||
+                '<div style="font-size:14px;color:#A9BBC7;padding:8px;">Belum ada unit</div>';
+        }).catch(() => {});
+    }
+    </script>
+
+    <script>
+    (() => {
+        const zone = { '-420': 'WIB', '-480': 'WITA', '-540': 'WIT' }[new Date().getTimezoneOffset()];
+        if (zone) document.getElementById('clockZone').textContent = zone;
+        const p = (n) => String(n).padStart(2, '0');
+        const tick = () => {
+            const d = new Date();
+            document.getElementById('clockLocal').textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(p).join('.');
+            document.getElementById('clockZulu').textContent = p(d.getUTCHours()) + '.' + p(d.getUTCMinutes());
+        };
+        tick();
+        setInterval(tick, 1000);
+    })();
     </script>
 
     <?= $this->renderSection('scripts') ?>
